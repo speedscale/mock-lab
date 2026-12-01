@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Order preview</title>
+  <style>
+    :root { color-scheme: light; font-family: system-ui, sans-serif; color: #17263a; background: #edf2f6; }
+    * { box-sizing: border-box; }
+    main { max-width: 60rem; margin: 0 auto; padding: clamp(1.25rem, 5vw, 4rem); }
+    h1 { margin: .1rem 0 .65rem; font-size: clamp(2rem, 5vw, 3.7rem); letter-spacing: -.045em; }
+    p { margin: 0; }
+    .item { color: #526478; font-size: 1.13rem; }
+    section { margin-top: 2rem; padding: clamp(1.25rem, 4vw, 2.25rem); background: white; border-radius: 1.15rem; box-shadow: 0 12px 36px #23436114; }
+    h2 { margin: 0 0 .6rem; font-size: 1.35rem; }
+    .results { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: .85rem; margin: 1.4rem 0; }
+    .result { min-height: 6.5rem; padding: 1.1rem; border-radius: .65rem; background: #f2f6fa; border: 1px solid #e6edf3; }
+    .result h3 { margin: 0 0 .5rem; color: #526478; font-size: .88rem; font-weight: 650; }
+    .result p { font-size: 1.15rem; font-weight: 750; }
+    .result[data-unavailable=true] { background: #fff4de; border-color: #edcc91; }
+    .actions { display: flex; flex-wrap: wrap; gap: .75rem; }
+    button { padding: .8rem 1.05rem; border: 1px solid #164485; border-radius: .5rem; background: #164485; color: white; font: inherit; font-weight: 650; }
+    button:disabled { background: #edf1f5; border-color: #e3e8ee; color: #5b6775; }
+    #notice { margin-top: 1.1rem; min-height: 1.45rem; color: #526478; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Order preview</h1>
+    <p class="item">Cordless drill kit · SKU WH-100</p>
+    <section aria-labelledby="summary">
+      <h2 id="summary">Order details</h2>
+      <div class="results">
+        <div class="result"><h3>Inventory</h3><p data-testid="inventory">Pending</p></div>
+        <div class="result"><h3>Pricing</h3><p data-testid="pricing">Pending</p></div>
+        <div class="result"><h3>Delivery</h3><p data-testid="delivery">Pending</p></div>
+      </div>
+      <div class="actions">
+        <button id="review" type="button">Review order</button>
+        <button id="checkout" type="button" disabled>Continue to checkout</button>
+      </div>
+      <p id="notice" role="status"></p>
+    </section>
+  </main>
+  <script>
+    const review = document.querySelector('#review');
+    const checkout = document.querySelector('#checkout');
+    const notice = document.querySelector('#notice');
+
+    function show(name, value, fallback) {
+      const field = document.querySelector('[data-testid="' + name + '"]');
+      field.textContent = value ?? fallback;
+      field.parentElement.dataset.unavailable = String(value == null);
+    }
+
+    review.addEventListener('click', async () => {
+      review.disabled = true;
+      checkout.disabled = true;
+      notice.textContent = 'Checking availability, price, and delivery…';
+      try {
+        const response = await fetch('/api/order-preview');
+        if (!response.ok) throw new Error('Order preview unavailable');
+        const order = await response.json();
+        show('inventory', order.inventory && order.inventory.available + ' in stock', 'Inventory unavailable');
+        show('pricing', order.pricing && new Intl.NumberFormat('en-US', {
+          style: 'currency', currency: order.pricing.currency,
+        }).format(order.pricing.amount), 'Price unavailable');
+        show('delivery', order.delivery?.estimate, 'Delivery unavailable');
+        checkout.disabled = !order.canCheckout;
+        notice.textContent = order.canCheckout
+          ? 'Your order is ready for checkout.'
+          : 'Checkout is paused. Try reviewing your order again.';
+      } catch {
+        show('inventory', null, 'Inventory unavailable');
+        show('pricing', null, 'Price unavailable');
+        show('delivery', null, 'Delivery unavailable');
+        notice.textContent = 'Order details are unavailable. Try again.';
+      } finally {
+        review.disabled = false;
+      }
+    });
+
+    checkout.addEventListener('click', () => {
+      notice.textContent = 'Checkout is ready. This preview does not place an order.';
+    });
+  </script>
+</body>
+</html>

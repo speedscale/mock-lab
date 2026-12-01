@@ -12,6 +12,8 @@ Run ordinary Playwright tests as a replay: on your machine with `proxymock repla
 
 The docs cover every flag and setting: [Browser Journeys](https://docs.speedscale.com/guides/browser-journeys/).
 
+For a live storefront and order service with three mocked server-side dependencies, try the [service perimeter demo](perimeter/README.md).
+
 ## What is here
 
 - `app/site/index.html` is the frontend, a one-page shop. Its **Load items** and **Next page** buttons call `http://api.localtest.me:8081/items` with a custom header, so the browser sends a CORS preflight first, as a real cross-origin frontend does.

@@ -1,0 +1,371 @@
+[
+  {
+    "id": "kube-hoodie",
+    "name": "Kubernetes Hoodie",
+    "category": "apparel",
+    "price": 54.0,
+    "image": "🧥",
+    "rating": 4.8,
+    "featured": true,
+    "description": "Heavyweight hoodie with the helm wheel on the chest.",
+    "stock": 42,
+    "reviews": [
+      {
+        "author": "Sam",
+        "rating": 5,
+        "text": "Exactly what the cluster ordered."
+      }
+    ]
+  },
+  {
+    "id": "helm-tee",
+    "name": "Helm Chart Tee",
+    "category": "apparel",
+    "price": 24.0,
+    "image": "👕",
+    "rating": 4.5,
+    "featured": false,
+    "description": "Soft cotton tee printed with a chart that actually lints.",
+    "stock": 120,
+    "reviews": [
+      {
+        "author": "Sam",
+        "rating": 5,
+        "text": "Exactly what the cluster ordered."
+      },
+      {
+        "author": "Riya",
+        "rating": 4,
+        "text": "Good quality, ships fast."
+      }
+    ]
+  },
+  {
+    "id": "prom-beanie",
+    "name": "Prometheus Beanie",
+    "category": "apparel",
+    "price": 22.0,
+    "image": "🧢",
+    "rating": 4.6,
+    "featured": false,
+    "description": "Warm knit beanie for scraping cold metrics.",
+    "stock": 64,
+    "reviews": [
+      {
+        "author": "Sam",
+        "rating": 5,
+        "text": "Exactly what the cluster ordered."
+      }
+    ]
+  },
+  {
+    "id": "envoy-socks",
+    "name": "Envoy Proxy Socks",
+    "category": "apparel",
+    "price": 14.0,
+    "image": "🧦",
+    "rating": 4.2,
+    "featured": false,
+    "description": "Two pairs. Sidecar not included.",
+    "stock": 200,
+    "reviews": [
+      {
+        "author": "Sam",
+        "rating": 5,
+        "text": "Exactly what the cluster ordered."
+      },
+      {
+        "author": "Riya",
+        "rating": 4,
+        "text": "Good quality, ships fast."
+      }
+    ]
+  },
+  {
+    "id": "otel-zip",
+    "name": "OpenTelemetry Zip Hoodie",
+    "category": "apparel",
+    "price": 62.0,
+    "image": "🧥",
+    "rating": 4.9,
+    "featured": true,
+    "description": "Full-zip hoodie. Traces, metrics and logs not included.",
+    "stock": 18,
+    "reviews": [
+      {
+        "author": "Sam",
+        "rating": 5,
+        "text": "Exactly what the cluster ordered."
+      }
+    ]
+  },
+  {
+    "id": "argo-jacket",
+    "name": "Argo Rain Jacket",
+    "category": "apparel",
+    "price": 89.0,
+    "image": "🧥",
+    "rating": 4.4,
+    "featured": false,
+    "description": "Packable shell for deploys in any weather.",
+    "stock": 9,
+    "reviews": [
+      {
+        "author": "Sam",
+        "rating": 5,
+        "text": "Exactly what the cluster ordered."
+      },
+      {
+        "author": "Riya",
+        "rating": 4,
+        "text": "Good quality, ships fast."
+      }
+    ]
+  },
+  {
+    "id": "etcd-mug",
+    "name": "etcd Consensus Mug",
+    "category": "drinkware",
+    "price": 16.0,
+    "image": "☕",
+    "rating": 4.7,
+    "featured": true,
+    "description": "Holds 350 ml. Agrees with itself on that.",
+    "stock": 80,
+    "reviews": [
+      {
+        "author": "Sam",
+        "rating": 5,
+        "text": "Exactly what the cluster ordered."
+      }
+    ]
+  },
+  {
+    "id": "cilium-bottle",
+    "name": "Cilium Water Bottle",
+    "category": "drinkware",
+    "price": 28.0,
+    "image": "🧴",
+    "rating": 4.5,
+    "featured": false,
+    "description": "Insulated steel bottle with an eBPF bee.",
+    "stock": 55,
+    "reviews": [
+      {
+        "author": "Sam",
+        "rating": 5,
+        "text": "Exactly what the cluster ordered."
+      },
+      {
+        "author": "Riya",
+        "rating": 4,
+        "text": "Good quality, ships fast."
+      }
+    ]
+  },
+  {
+    "id": "jaeger-tumbler",
+    "name": "Jaeger Travel Tumbler",
+    "category": "drinkware",
+    "price": 26.0,
+    "image": "🥤",
+    "rating": 4.1,
+    "featured": false,
+    "description": "Keeps coffee hot through a long trace.",
+    "stock": 34,
+    "reviews": [
+      {
+        "author": "Sam",
+        "rating": 5,
+        "text": "Exactly what the cluster ordered."
+      }
+    ]
+  },
+  {
+    "id": "linkerd-glass",
+    "name": "Linkerd Pint Glass",
+    "category": "drinkware",
+    "price": 12.0,
+    "image": "🍺",
+    "rating": 4.3,
+    "featured": false,
+    "description": "Ultralight, like the proxy.",
+    "stock": 70,
+    "reviews": [
+      {
+        "author": "Sam",
+        "rating": 5,
+        "text": "Exactly what the cluster ordered."
+      },
+      {
+        "author": "Riya",
+        "rating": 4,
+        "text": "Good quality, ships fast."
+      }
+    ]
+  },
+  {
+    "id": "sticker-pack",
+    "name": "Cloud Native Sticker Pack",
+    "category": "stickers",
+    "price": 8.0,
+    "image": "🏷️",
+    "rating": 4.9,
+    "featured": true,
+    "description": "Twenty vinyl stickers of graduated projects.",
+    "stock": 500,
+    "reviews": [
+      {
+        "author": "Sam",
+        "rating": 5,
+        "text": "Exactly what the cluster ordered."
+      }
+    ]
+  },
+  {
+    "id": "falco-sticker",
+    "name": "Falco Holographic Sticker",
+    "category": "stickers",
+    "price": 4.0,
+    "image": "🦅",
+    "rating": 4.6,
+    "featured": false,
+    "description": "Shimmers when something suspicious happens.",
+    "stock": 300,
+    "reviews": [
+      {
+        "author": "Sam",
+        "rating": 5,
+        "text": "Exactly what the cluster ordered."
+      },
+      {
+        "author": "Riya",
+        "rating": 4,
+        "text": "Good quality, ships fast."
+      }
+    ]
+  },
+  {
+    "id": "containerd-sticker",
+    "name": "containerd Die-cut Sticker",
+    "category": "stickers",
+    "price": 3.0,
+    "image": "📦",
+    "rating": 4.0,
+    "featured": false,
+    "description": "Fits on any laptop lid.",
+    "stock": 400,
+    "reviews": [
+      {
+        "author": "Sam",
+        "rating": 5,
+        "text": "Exactly what the cluster ordered."
+      }
+    ]
+  },
+  {
+    "id": "gitops-sticker",
+    "name": "GitOps Sticker Sheet",
+    "category": "stickers",
+    "price": 6.0,
+    "image": "🔁",
+    "rating": 4.4,
+    "featured": false,
+    "description": "Pull, don't push.",
+    "stock": 250,
+    "reviews": [
+      {
+        "author": "Sam",
+        "rating": 5,
+        "text": "Exactly what the cluster ordered."
+      },
+      {
+        "author": "Riya",
+        "rating": 4,
+        "text": "Good quality, ships fast."
+      }
+    ]
+  },
+  {
+    "id": "k8s-deskmat",
+    "name": "Kubernetes Desk Mat",
+    "category": "desk",
+    "price": 32.0,
+    "image": "🖱️",
+    "rating": 4.7,
+    "featured": true,
+    "description": "900 x 400 mm mat printed with a cluster diagram.",
+    "stock": 27,
+    "reviews": [
+      {
+        "author": "Sam",
+        "rating": 5,
+        "text": "Exactly what the cluster ordered."
+      }
+    ]
+  },
+  {
+    "id": "grpc-notebook",
+    "name": "gRPC Dot-grid Notebook",
+    "category": "desk",
+    "price": 15.0,
+    "image": "📓",
+    "rating": 4.3,
+    "featured": false,
+    "description": "A5, 160 pages, strongly typed.",
+    "stock": 90,
+    "reviews": [
+      {
+        "author": "Sam",
+        "rating": 5,
+        "text": "Exactly what the cluster ordered."
+      },
+      {
+        "author": "Riya",
+        "rating": 4,
+        "text": "Good quality, ships fast."
+      }
+    ]
+  },
+  {
+    "id": "wasm-keycaps",
+    "name": "WebAssembly Keycap Set",
+    "category": "desk",
+    "price": 45.0,
+    "image": "⌨️",
+    "rating": 4.2,
+    "featured": false,
+    "description": "Four novelty keycaps for MX switches.",
+    "stock": 12,
+    "reviews": [
+      {
+        "author": "Sam",
+        "rating": 5,
+        "text": "Exactly what the cluster ordered."
+      }
+    ]
+  },
+  {
+    "id": "istio-lamp",
+    "name": "Istio Sail Desk Lamp",
+    "category": "desk",
+    "price": 74.0,
+    "image": "💡",
+    "rating": 4.5,
+    "featured": false,
+    "description": "Warm LED lamp shaped like a sail.",
+    "stock": 6,
+    "reviews": [
+      {
+        "author": "Sam",
+        "rating": 5,
+        "text": "Exactly what the cluster ordered."
+      },
+      {
+        "author": "Riya",
+        "rating": 4,
+        "text": "Good quality, ships fast."
+      }
+    ]
+  }
+]

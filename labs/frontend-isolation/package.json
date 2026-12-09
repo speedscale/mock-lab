@@ -1,0 +1,9 @@
+{
+  "name": "frontend-isolation-lab",
+  "private": true,
+  "description": "Playwright and axe-core for the journeys. The versions match the generator-browser image.",
+  "devDependencies": {
+    "@playwright/test": "1.62.1",
+    "@axe-core/playwright": "4.14.1"
+  }
+}

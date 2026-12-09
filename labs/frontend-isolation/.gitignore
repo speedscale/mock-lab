@@ -1,0 +1,13 @@
+# Build output and per-run files. The recording in proxymock/recorded and the
+# test configs in proxymock/testconfigs are committed.
+web/dist/
+test-results/
+browser-artifacts/
+proxymock/results/
+proxymock/my-recording/
+proxymock/recorded/.replay/
+services/orders/orders.db
+# Pulled from Speedscale cloud and derived from it in section 7.
+proxymock/snapshot-*/
+proxymock/staging-browser-mocks/
+proxymock/testconfigs/staging-isolation.json

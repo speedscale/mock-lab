@@ -1,0 +1,51 @@
+# Simulated shoppers: runs the journeys against the staging frontend from inside
+# the cluster, so the gateway's sidecar records real browser traffic. In a real
+# staging or production environment, your users and QA do this part.
+#
+# It uses the generator-browser image, which has Playwright, axe-core and the
+# browsers. scripts/k8s-up.sh puts the journeys in the swag-journeys ConfigMap.
+# One worker and a small memory request, so it fits on a busy minikube node.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: shoppers
+  namespace: swag-staging
+spec:
+  backoffLimit: 0
+  ttlSecondsAfterFinished: 3600
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: shoppers
+          image: gcr.io/speedscale/generator-browser:v2.5.1553
+          imagePullPolicy: IfNotPresent
+          workingDir: /work
+          command: ["sh", "-c"]
+          args:
+            - |
+              mkdir -p /work/_support
+              cp /journeys/*.ts /work/ && mv /work/account.ts /work/_support/account.ts
+              ln -s /opt/speedscale/browser/node_modules /work/node_modules
+              for round in $(seq 1 ${ROUNDS}); do
+                echo "round ${round}"
+                node node_modules/@playwright/test/cli.js test --workers=1 --reporter=line --output=/tmp/results || exit 1
+              done
+          env:
+            - { name: FRONTEND, value: "http://web:8080" }
+            - { name: ROUNDS, value: "3" }
+          volumeMounts:
+            - { name: work, mountPath: /work }
+            - { name: journeys, mountPath: /journeys }
+            - { name: shm, mountPath: /dev/shm }
+          resources:
+            requests: { cpu: 250m, memory: 384Mi }
+            limits: { memory: 1536Mi }
+      volumes:
+        # The image runs as a non-root user, so the journeys are copied to a writable directory.
+        - name: work
+          emptyDir: {}
+        - name: journeys
+          configMap: { name: swag-journeys }
+        - name: shm
+          emptyDir: { medium: Memory, sizeLimit: 256Mi }

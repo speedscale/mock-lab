@@ -1,0 +1,50 @@
+{
+  "cluster": {
+    "cleanup": "inventory",
+    "logLevel": "info",
+    "logsCollected": true,
+    "replayMode": "full-replay",
+    "sidecar_tls_out": true
+  },
+  "generator": {
+    "browser": {
+      "enabled": true,
+      "isolation": {
+        "clockRunning": true,
+        "clockTime": "2026-12-08T20:32:52Z",
+        "enabled": true,
+        "randomSeed": "010bb0d8ad5bd4f4",
+        "recordedBaseUrl": "http://localhost:4173"
+      },
+      "responderProxy": true
+    },
+    "stages": [
+      {
+        "virtualUsers": {
+          "requestDelay": {},
+          "virtualUsers": "1"
+        }
+      }
+    ]
+  },
+  "id": "recorded-isolation",
+  "responder": {
+    "numReplicas": 1,
+    "passthrough_mode": true
+  },
+  "rules": [
+    {
+      "action": "ALERT",
+      "metricName": "browserJourneyPassPct",
+      "type": "TOO_LOW",
+      "value": 100
+    },
+    {
+      "action": "ALERT",
+      "metricName": "browserMockMissCount",
+      "type": "TOO_HIGH",
+      "value": 0
+    }
+  ],
+  "version": 3
+}

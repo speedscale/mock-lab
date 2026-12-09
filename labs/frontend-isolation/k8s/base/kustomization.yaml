@@ -1,0 +1,7 @@
+# Every service of the store. The overlays pick the ones each environment runs.
+resources:
+  - web.yaml
+  - gateway.yaml
+  - catalog.yaml
+  - orders.yaml
+  - payments.yaml

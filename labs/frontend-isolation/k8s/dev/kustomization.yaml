@@ -1,0 +1,21 @@
+# Dev (or CI): the environment the tests run in. It runs the frontend from the
+# same image as staging, and the gateway with the sidecar for its own API
+# replay. Catalog, orders and payments are not deployed: during a replay,
+# Speedscale answers for them from the staging recording.
+namespace: swag-dev
+resources:
+  - namespace.yaml
+  - ../base
+patches:
+  - target: { kind: Deployment, name: gateway }
+    patch: |-
+      - op: add
+        path: /metadata/annotations
+        value:
+          sidecar.speedscale.com/inject: "true"
+  - target: { name: "catalog|orders|payments" }
+    patch: |-
+      $patch: delete
+      kind: Any
+      metadata:
+        name: any

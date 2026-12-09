@@ -1,0 +1,13 @@
+# Staging: the whole store, with the Speedscale sidecar on the gateway so every
+# call the browser makes, and every call the gateway makes behind it, is recorded.
+namespace: swag-staging
+resources:
+  - namespace.yaml
+  - ../base
+patches:
+  - target: { kind: Deployment, name: gateway }
+    patch: |-
+      - op: add
+        path: /metadata/annotations
+        value:
+          sidecar.speedscale.com/inject: "true"

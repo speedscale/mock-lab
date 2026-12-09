@@ -1,0 +1,40 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: orders
+  labels: { app: orders }
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: orders }
+  template:
+    metadata:
+      labels: { app: orders }
+    spec:
+      containers:
+        - name: orders
+          image: swag-orders:lab
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8082
+          env:
+            - { name: PORT, value: "8082" }
+            - { name: PAYMENTS_URL, value: "http://payments:8083" }
+          readinessProbe:
+            httpGet: { path: /healthz, port: 8082 }
+            periodSeconds: 3
+          resources:
+            requests: { cpu: 50m, memory: 64Mi }
+            limits: { memory: 256Mi }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: orders
+  labels: { app: orders }
+spec:
+  selector: { app: orders }
+  ports:
+    - name: http
+      port: 8082
+      targetPort: 8082

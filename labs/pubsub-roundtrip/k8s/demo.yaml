@@ -1,0 +1,130 @@
+# orders-loop and the Pub/Sub emulator in the pubsub-roundtrip namespace.
+# The orders-loop pod is annotated for the Speedscale sidecar, which records
+# its inbound requests and its Pub/Sub calls to the emulator.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: pubsub-roundtrip
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pubsub-emulator
+  namespace: pubsub-roundtrip
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: pubsub-emulator
+  template:
+    metadata:
+      labels:
+        app: pubsub-emulator
+    spec:
+      containers:
+        - name: emulator
+          image: gcr.io/google.com/cloudsdktool/google-cloud-cli:emulators
+          command: ["gcloud", "beta", "emulators", "pubsub", "start", "--host-port=0.0.0.0:8085", "--project=shop"]
+          ports:
+            - name: grpc
+              containerPort: 8085
+          readinessProbe:
+            tcpSocket:
+              port: grpc
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              memory: 1Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: pubsub-emulator
+  namespace: pubsub-roundtrip
+spec:
+  selector:
+    app: pubsub-emulator
+  ports:
+    - name: grpc
+      port: 8085
+      targetPort: grpc
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: pubsub-setup
+  namespace: pubsub-roundtrip
+spec:
+  backoffLimit: 20
+  template:
+    spec:
+      restartPolicy: OnFailure
+      containers:
+        - name: setup
+          image: curlimages/curl:8.11.1
+          command: ["sh", "-c"]
+          args:
+            - |
+              set -e
+              base=http://pubsub-emulator:8085/v1/projects/shop
+              for topic in orders orders-load; do
+                curl -sf -X PUT "$base/topics/$topic" -o /dev/null || curl -sf "$base/topics/$topic" -o /dev/null
+              done
+              curl -sf -X PUT "$base/subscriptions/orders-worker" -H 'Content-Type: application/json' \
+                -d '{"topic":"projects/shop/topics/orders","ackDeadlineSeconds":20}' -o /dev/null || curl -sf "$base/subscriptions/orders-worker" -o /dev/null
+              curl -sf -X PUT "$base/subscriptions/orders-load-check" -H 'Content-Type: application/json' \
+                -d '{"topic":"projects/shop/topics/orders-load"}' -o /dev/null || curl -sf "$base/subscriptions/orders-load-check" -o /dev/null
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: orders-loop
+  namespace: pubsub-roundtrip
+  annotations:
+    # the Speedscale sidecar records the service's requests and its Pub/Sub calls
+    sidecar.speedscale.com/inject: "true"
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: orders-loop
+  template:
+    metadata:
+      labels:
+        app: orders-loop
+    spec:
+      containers:
+        - name: orders-loop
+          image: orders-loop:local
+          imagePullPolicy: Never
+          env:
+            - name: PUBSUB_EMULATOR_HOST
+              value: pubsub-emulator:8085
+          ports:
+            - name: http
+              containerPort: 8080
+          readinessProbe:
+            httpGet:
+              path: /processed
+              port: http
+          resources:
+            requests:
+              cpu: 50m
+              memory: 32Mi
+            limits:
+              memory: 128Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: orders-loop
+  namespace: pubsub-roundtrip
+spec:
+  selector:
+    app: orders-loop
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http

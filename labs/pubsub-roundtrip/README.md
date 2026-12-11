@@ -70,6 +70,24 @@ client ──► :4143 proxymock ──► :8080 orders-loop ──► :18085 pr
 
 It posts five orders through port 4143, waits for the worker to process them, and stops the service so its stream is recorded. The recording replaces `proxymock/recording`: the orders under `localhost` and Pub/Sub under `localhost-8085`.
 
+## Run it in a cluster
+
+The `k8s` manifests run the same service in Kubernetes, with the Pub/Sub emulator in the cluster, for recording with the Speedscale sidecar and replaying from Speedscale cloud. Build the image where the cluster can use it. On minikube:
+
+```shell
+minikube image build -t orders-loop:local .
+kubectl apply -f k8s/demo.yaml
+```
+
+`demo.yaml` creates the `pubsub-roundtrip` namespace, the emulator, a job that creates the `orders` and `orders-load` topics and their subscriptions, and `orders-loop` with `PUBSUB_EMULATOR_HOST=pubsub-emulator:8085` and the Speedscale sidecar inject annotation. Without the Speedscale operator in the cluster, the annotation does nothing. `k8s/orders.yaml` is a job that posts the five orders to the service:
+
+```shell
+kubectl -n pubsub-roundtrip delete job send-orders --ignore-not-found
+kubectl apply -f k8s/orders.yaml
+```
+
+The [Pub/Sub guide](https://docs.speedscale.com/guides/message-brokers/google-pubsub/) walks through recording this deployment with the sidecar and replaying it in the cluster.
+
 ## Files
 
 | Path | What it is |
@@ -77,3 +95,6 @@ It posts five orders through port 4143, waits for the worker to process them, an
 | `cmd/orders-loop` | The service under test |
 | `scripts/roundtrip.sh` | `record` and `replay` |
 | `proxymock/recording` | The checked-in recording |
+| `Dockerfile` | The service's image, for a cluster |
+| `k8s/demo.yaml` | The emulator, its topics and subscriptions, and the service |
+| `k8s/orders.yaml` | A job that posts the five orders |

@@ -24,15 +24,18 @@ trap cleanup EXIT
 
 wait_port() { for _ in $(seq 1 100); do nc -z localhost "$1" 2>/dev/null && return 0; sleep 0.2; done; echo "port $1 never opened" >&2; return 1; }
 processed() { curl -s localhost:8080/processed; }
+ORDERS=(ord-001 ord-002 ord-003 ord-004 ord-005)
+# wait_processed passes once the worker has processed each order exactly once:
+# a missing order or a duplicate delivery fails it.
 wait_processed() {
-  local want=$1 got=0
-  for _ in $(seq 1 ${2:-100}); do
-    got=$(processed | jq .count)
-    [ "$got" -ge "$want" ] && break
+  local want ok=false
+  want=$(printf '%s\n' "${ORDERS[@]}" | jq -R . | jq -sc .)
+  for _ in $(seq 1 ${1:-100}); do
+    if processed | jq -e --argjson want "$want" '(.orderIds // []) | sort == $want' >/dev/null; then ok=true; break; fi
     sleep 0.2
   done
   echo "processed: $(processed)"
-  [ "$got" -ge "$want" ]
+  $ok
 }
 
 go build -buildvcs=false -o bin/orders-loop ./cmd/orders-loop
@@ -54,12 +57,12 @@ record)
   PUBSUB_EMULATOR_HOST=localhost:18085 SUBSCRIBE=$SUBSCRIBE_WHILE_RECORDING ./bin/orders-loop >"$RUN/app.log" 2>&1 &
   APP=$!; PIDS+=($APP)
   wait_port 8080
-  for i in 1 2 3 4 5; do
+  for i in "${!ORDERS[@]}"; do
     curl -sf -X POST localhost:4143/orders -H 'Content-Type: application/json' \
-      -d "{\"orderId\":\"ord-00$i\",\"amount\":$((i * 10)).5}"; echo
+      -d "{\"orderId\":\"${ORDERS[$i]}\",\"amount\":$(((i + 1) * 10)).5}"; echo
     sleep 0.3
   done
-  if [ "$SUBSCRIBE_WHILE_RECORDING" = true ]; then wait_processed 5; fi
+  if [ "$SUBSCRIBE_WHILE_RECORDING" = true ]; then wait_processed || { echo "the worker did not process each order exactly once, see $RUN/app.log"; exit 1; }; fi
   kill -TERM "$APP"; wait "$APP" || true
   sleep 1
   ;;
@@ -74,7 +77,7 @@ replay)
   "$PROXYMOCK" replay --in "$RECORDING" --test-against http://localhost:8080 --out "$RUN/replayed" \
     --fail-if 'requests.failed!=0' --no-cert-install >"$RUN/replay.log" 2>&1 || { echo "replay failed, see $RUN/replay.log"; tail -30 "$RUN/replay.log"; exit 1; }
   echo "replay: 5 orders sent, 0 failed"
-  wait_processed 5 150 || { echo "the worker did not process the 5 recorded orders, see $RUN/app.log and $RUN/mocked"; exit 1; }
+  wait_processed 150 || { echo "the worker did not process each recorded order exactly once, see $RUN/app.log and $RUN/mocked"; exit 1; }
   kill -TERM "$APP"; wait "$APP" || true
   sleep 1
   ;;

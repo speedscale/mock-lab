@@ -39,7 +39,7 @@ PUBSUB_EMULATOR_HOST=localhost:18085 ./bin/orders-loop
 proxymock replay --in proxymock/recording --test-against http://localhost:8080 --fail-if 'requests.failed!=0'
 ```
 
-No emulator runs and nothing reaches Google Cloud. The replay sends the five recorded orders and the mock accepts each publish with a new message ID. The worker's `StreamingPull` matches the recorded stream by its subscription, and the mock sends it the five recorded messages, `ord-001` to `ord-005`, with the recorded time between them. The worker acknowledges them, and the mock answers the acknowledgements. The script fails unless the replay has no failed requests and `GET /processed` lists all five orders.
+No emulator runs and nothing reaches Google Cloud. The replay sends the five recorded orders and the mock accepts each publish with a new message ID. The worker's `StreamingPull` matches the recorded stream by its subscription, and the mock sends it the five recorded messages, `ord-001` to `ord-005`, with the recorded time between them. The worker acknowledges them, and the mock answers the acknowledgements. The script fails unless the replay has no failed requests and `GET /processed` lists each of the five orders exactly once.
 
 Every Pub/Sub call the mock served is in `.run/<timestamp>-replay/mocked`, tagged `HIT`: five `Publish`, the `StreamingPull`, and the `Acknowledge` and `ModifyAckDeadline` calls.
 

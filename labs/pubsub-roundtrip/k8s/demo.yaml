@@ -82,6 +82,9 @@ kind: Deployment
 metadata:
   name: orders-loop
   namespace: pubsub-roundtrip
+  annotations:
+    # the Speedscale sidecar records the service's requests and its Pub/Sub calls
+    sidecar.speedscale.com/inject: "true"
 spec:
   replicas: 1
   selector:

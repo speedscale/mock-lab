@@ -79,7 +79,7 @@ minikube image build -t orders-loop:local .
 kubectl apply -f k8s/demo.yaml
 ```
 
-`demo.yaml` creates the `pubsub-roundtrip` namespace, the emulator, a job that creates the `orders` and `orders-load` topics and their subscriptions, and `orders-loop` with `PUBSUB_EMULATOR_HOST=pubsub-emulator:8085`. `k8s/orders.yaml` is a job that posts the five orders to the service:
+`demo.yaml` creates the `pubsub-roundtrip` namespace, the emulator, a job that creates the `orders` and `orders-load` topics and their subscriptions, and `orders-loop` with `PUBSUB_EMULATOR_HOST=pubsub-emulator:8085` and the Speedscale sidecar inject annotation. Without the Speedscale operator in the cluster, the annotation does nothing. `k8s/orders.yaml` is a job that posts the five orders to the service:
 
 ```shell
 kubectl -n pubsub-roundtrip delete job send-orders --ignore-not-found

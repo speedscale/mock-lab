@@ -1,0 +1,24 @@
+# Sends five orders to orders-loop. Delete and apply again to send more.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: send-orders
+  namespace: pubsub-roundtrip
+spec:
+  backoffLimit: 0
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: client
+          image: curlimages/curl:8.11.1
+          command: ["sh", "-c"]
+          args:
+            - |
+              set -e
+              for i in 1 2 3 4 5; do
+                curl -sf -X POST http://orders-loop:8080/orders -H 'Content-Type: application/json' \
+                  -d "{\"orderId\":\"ord-00$i\",\"amount\":${i}0.5}"
+                echo
+                sleep 0.3
+              done

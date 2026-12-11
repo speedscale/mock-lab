@@ -2,3 +2,4 @@ bin/
 .run/
 proxymock/recorded-*/
 proxymock/results/
+proxymock/recording/.replay/

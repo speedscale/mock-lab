@@ -23,6 +23,7 @@ Companion scenarios. Each directory has its own README and is independent of the
 | [frontend-isolation](frontend-isolation/README.md) | Run a React store's Playwright journeys with only the frontend deployed, as a regression, web-vitals and accessibility test, and record in a staging namespace to replay in dev |
 | [llm-streaming](llm-streaming/README.md) | Record streamed LLM chat traffic, replay it to measure time to first token and inter-token latency, and fail the replay when a model server is slower or when its tool calls and answers change |
 | [grpc](grpc/README.md) | Read recorded gRPC and protobuf bodies as Protoscope and as named JSON from the service's `.proto`, with Pub/Sub, gRPC health and OTLP calls named by the built-in schemas and gRPC error details decoded |
+| [pubsub-roundtrip](pubsub-roundtrip/README.md) | Run a service that publishes to a Pub/Sub topic and reads it back through a subscription with no broker: the mock accepts its publishes and sends the recorded messages to its subscriber |
 | [sqlserver](sqlserver/README.md) | Record a shop API in Go, Java, Node.js and Python on SQL Server, run it with SQL Server mocked, and replay its recorded SQL against the database as a regression and a load test |
 | [oracle](oracle/README.md) | Record a shop API in Go, Java, Node.js and Python on Oracle Database, run it with Oracle mocked, and replay its recorded SQL against the database as a regression and a load test |
 

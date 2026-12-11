@@ -1,0 +1,47 @@
+name: Pub/Sub round trip lab
+
+on:
+  pull_request:
+    paths:
+      - 'labs/pubsub-roundtrip/**'
+      - '.github/workflows/pubsub-roundtrip-lab.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  roundtrip:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: labs/pubsub-roundtrip
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: labs/pubsub-roundtrip/go.mod
+          cache-dependency-path: labs/pubsub-roundtrip/go.sum
+      - name: Build and vet
+        run: make build test
+      - name: Replay with no broker
+        env:
+          SPEEDSCALE_API_KEY: ${{ secrets.SPEEDSCALE_API_KEY }}
+        run: |
+          if [[ -z "$SPEEDSCALE_API_KEY" ]]; then
+            echo "::notice::Skipping the replay because SPEEDSCALE_API_KEY is unavailable"
+            exit 0
+          fi
+          curl -LfsS https://downloads.speedscale.com/proxymock/install-proxymock -o "$RUNNER_TEMP/install-proxymock"
+          sh "$RUNNER_TEMP/install-proxymock"
+          export PATH="$HOME/.speedscale:$PATH"
+          proxymock init --api-key "$SPEEDSCALE_API_KEY" --yes --quiet --no-rcfile-update
+          make replay
+      - name: Upload lab logs on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pubsub-roundtrip-logs
+          path: labs/pubsub-roundtrip/.run/
+          if-no-files-found: ignore
+          include-hidden-files: true

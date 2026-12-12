@@ -1,0 +1,8 @@
+{
+  "name": "browser-chaos-lab",
+  "private": true,
+  "description": "Playwright for the browser chaos lab. The version matches the generator-browser image.",
+  "devDependencies": {
+    "@playwright/test": "1.62.1"
+  }
+}

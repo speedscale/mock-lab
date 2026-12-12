@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Resilient shop</title>
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; margin: 3rem auto; max-width: 36rem; padding: 0 1rem; }
+  button { font: inherit; padding: .4rem .9rem; margin-right: .5rem; }
+  #error { color: #b3261e; }
+  #notice, #status, #recs-note { color: #555; }
+  li { margin: .2rem 0; }
+  aside { border-top: 1px solid #ddd; margin-top: 1.5rem; padding-top: .5rem; }
+</style>
+</head>
+<body>
+<h1>Resilient shop</h1>
+<button id="load">Load items</button>
+<p id="notice" role="status"></p>
+<p id="error" role="alert"></p>
+<button id="retry" hidden>Try again</button>
+<ul id="items" aria-label="Items"></ul>
+<p id="status"></p>
+<aside>
+  <h2>You might also like</h2>
+  <ul id="recs" aria-label="Recommendations"></ul>
+  <p id="recs-note"></p>
+</aside>
+<script>
+// RESILIENT is the switch the lab flips to build a frontend without its failure
+// handling: no retry, no slow notice, no timeout on the side panel, and no guard
+// on a missing price. serve-site.js and deploy.sh set it to false for FRAGILE=1.
+const RESILIENT = true;
+
+// The API lives on another host, so a browser sends a CORS preflight before each
+// call: the custom headers make the request non-simple on purpose.
+const API = 'http://api.localtest.me:8081';
+const $ = (id) => document.getElementById(id);
+
+function call(path, attempt, signal) {
+  return fetch(API + path, { headers: { 'X-Shop': 'demo', 'X-Attempt': String(attempt) }, signal });
+}
+
+function price(item) {
+  if (!RESILIENT) return '$' + item.price.toFixed(2);
+  return Number.isFinite(item.price) ? '$' + item.price.toFixed(2) : 'Price unavailable';
+}
+
+// The item list: retried once on a 5xx, with a notice when it is slow.
+async function fetchItems() {
+  const attempts = RESILIENT ? 2 : 1;
+  for (let attempt = 1; ; attempt++) {
+    const res = await call('/items', attempt);
+    const body = await res.text();
+    if (res.status >= 500 && attempt < attempts) {
+      await new Promise((r) => setTimeout(r, 300));
+      continue;
+    }
+    if (!res.ok) throw new Error("We couldn't load the items (status " + res.status + ').');
+    let items;
+    if (RESILIENT) {
+      try { items = JSON.parse(body); } catch { throw new Error("The shop sent a response we couldn't read."); }
+    } else {
+      items = JSON.parse(body);
+    }
+    return { items, attempt };
+  }
+}
+
+// The side panel: optional, so it gets two seconds and then gives up.
+async function fetchRecs() {
+  const signal = RESILIENT ? AbortSignal.timeout(2000) : undefined;
+  const res = await call('/recommendations', 1, signal);
+  const body = await res.text();
+  if (!res.ok) throw new Error('status ' + res.status);
+  return JSON.parse(body);
+}
+
+function showItems({ items, attempt }) {
+  $('items').innerHTML = items.map((i) => '<li>' + i.name + ' ' + price(i) + '</li>').join('');
+  $('status').textContent = 'Loaded ' + items.length + ' items' + (attempt > 1 ? ' after ' + attempt + ' attempts' : '');
+}
+
+function showRecs(recs) {
+  $('recs').innerHTML = recs.map((r) => '<li>' + r.name + '</li>').join('');
+}
+
+function showError(e) {
+  $('error').textContent = e.message;
+  $('retry').hidden = false;
+}
+
+async function load() {
+  for (const id of ['notice', 'error', 'status', 'recs-note']) $(id).textContent = '';
+  $('items').innerHTML = '';
+  $('recs').innerHTML = '';
+  $('retry').hidden = true;
+  $('notice').textContent = 'Loading items…';
+  const slow = RESILIENT && setTimeout(() => { $('notice').textContent = 'The shop is slow right now. Still loading…'; }, 1500);
+
+  if (RESILIENT) {
+    // Each part fails on its own: a broken side panel never blanks the list.
+    const recs = fetchRecs().then(showRecs).catch(() => {
+      $('recs-note').textContent = 'Recommendations are unavailable right now.';
+    });
+    try {
+      showItems(await fetchItems());
+    } catch (e) {
+      showError(e);
+    } finally {
+      clearTimeout(slow);
+      $('notice').textContent = '';
+    }
+    await recs;
+    return;
+  }
+
+  // The fragile build waits for both calls and renders nothing until they finish.
+  const [items, recs] = await Promise.all([fetchItems(), fetchRecs()]);
+  showItems(items);
+  showRecs(recs);
+  $('notice').textContent = '';
+}
+
+$('load').addEventListener('click', () => load().catch(showError));
+$('retry').addEventListener('click', () => load().catch(showError));
+</script>
+</body>
+</html>

@@ -1,0 +1,323 @@
+{
+  "id": "browser-chaos",
+  "version": 3,
+  "chaos": {
+    "rules": [
+      {
+        "id": "slow-items",
+        "name": "GET /items takes 3 seconds longer",
+        "percent": 100,
+        "scope": {
+          "conditions": [
+            {
+              "filters": [
+                {
+                  "include": true,
+                  "header": {
+                    "key": "X-Chaos-Scenario",
+                    "value": "slow-items"
+                  }
+                }
+              ]
+            },
+            {
+              "filters": [
+                {
+                  "include": true,
+                  "detectedLocation": "/items"
+                }
+              ]
+            },
+            {
+              "filters": [
+                {
+                  "include": true,
+                  "detectedCommand": "GET"
+                }
+              ]
+            }
+          ],
+          "filterQuery": "(header[X-Chaos-Scenario] IS \"slow-items\") AND (location IS \"/items\") AND (command IS \"GET\")"
+        },
+        "effects": [
+          {
+            "latency": {
+              "mode": "LATENCY_MODE_FIXED",
+              "fixedMs": 3000
+            }
+          }
+        ]
+      },
+      {
+        "id": "items-flaky",
+        "name": "the first attempt at GET /items answers 503",
+        "percent": 100,
+        "scope": {
+          "conditions": [
+            {
+              "filters": [
+                {
+                  "include": true,
+                  "header": {
+                    "key": "X-Chaos-Scenario",
+                    "value": "items-flaky"
+                  }
+                }
+              ]
+            },
+            {
+              "filters": [
+                {
+                  "include": true,
+                  "header": {
+                    "key": "X-Attempt",
+                    "value": "1"
+                  }
+                }
+              ]
+            },
+            {
+              "filters": [
+                {
+                  "include": true,
+                  "detectedLocation": "/items"
+                }
+              ]
+            },
+            {
+              "filters": [
+                {
+                  "include": true,
+                  "detectedCommand": "GET"
+                }
+              ]
+            }
+          ],
+          "filterQuery": "(header[X-Chaos-Scenario] IS \"items-flaky\") AND (header[X-Attempt] IS \"1\") AND (location IS \"/items\") AND (command IS \"GET\")"
+        },
+        "effects": [
+          {
+            "status": {
+              "codes": [
+                503
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "items-down",
+        "name": "GET /items answers 503",
+        "percent": 100,
+        "scope": {
+          "conditions": [
+            {
+              "filters": [
+                {
+                  "include": true,
+                  "header": {
+                    "key": "X-Chaos-Scenario",
+                    "value": "items-down"
+                  }
+                }
+              ]
+            },
+            {
+              "filters": [
+                {
+                  "include": true,
+                  "detectedLocation": "/items"
+                }
+              ]
+            },
+            {
+              "filters": [
+                {
+                  "include": true,
+                  "detectedCommand": "GET"
+                }
+              ]
+            }
+          ],
+          "filterQuery": "(header[X-Chaos-Scenario] IS \"items-down\") AND (location IS \"/items\") AND (command IS \"GET\")"
+        },
+        "effects": [
+          {
+            "status": {
+              "codes": [
+                503
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "bad-body",
+        "name": "GET /items answers with a corrupt body",
+        "percent": 100,
+        "scope": {
+          "conditions": [
+            {
+              "filters": [
+                {
+                  "include": true,
+                  "header": {
+                    "key": "X-Chaos-Scenario",
+                    "value": "bad-body"
+                  }
+                }
+              ]
+            },
+            {
+              "filters": [
+                {
+                  "include": true,
+                  "detectedLocation": "/items"
+                }
+              ]
+            },
+            {
+              "filters": [
+                {
+                  "include": true,
+                  "detectedCommand": "GET"
+                }
+              ]
+            }
+          ],
+          "filterQuery": "(header[X-Chaos-Scenario] IS \"bad-body\") AND (location IS \"/items\") AND (command IS \"GET\")"
+        },
+        "effects": [
+          {
+            "body": {
+              "kind": "BODY_KIND_CORRUPT"
+            }
+          }
+        ]
+      },
+      {
+        "id": "null-price",
+        "name": "GET /items answers with the first price null",
+        "percent": 100,
+        "scope": {
+          "conditions": [
+            {
+              "filters": [
+                {
+                  "include": true,
+                  "header": {
+                    "key": "X-Chaos-Scenario",
+                    "value": "null-price"
+                  }
+                }
+              ]
+            },
+            {
+              "filters": [
+                {
+                  "include": true,
+                  "detectedLocation": "/items"
+                }
+              ]
+            },
+            {
+              "filters": [
+                {
+                  "include": true,
+                  "detectedCommand": "GET"
+                }
+              ]
+            }
+          ],
+          "filterQuery": "(header[X-Chaos-Scenario] IS \"null-price\") AND (location IS \"/items\") AND (command IS \"GET\")"
+        },
+        "effects": [
+          {
+            "payload": {
+              "extractor": {
+                "type": "json_path",
+                "config": {
+                  "path": "http.res.bodyBase64.0.price"
+                }
+              },
+              "perturbation": "PERTURBATION_NULL"
+            }
+          }
+        ]
+      },
+      {
+        "id": "recs-hang",
+        "name": "GET /recommendations takes 8 seconds longer",
+        "percent": 100,
+        "scope": {
+          "conditions": [
+            {
+              "filters": [
+                {
+                  "include": true,
+                  "header": {
+                    "key": "X-Chaos-Scenario",
+                    "value": "recs-hang"
+                  }
+                }
+              ]
+            },
+            {
+              "filters": [
+                {
+                  "include": true,
+                  "detectedLocation": "/recommendations"
+                }
+              ]
+            },
+            {
+              "filters": [
+                {
+                  "include": true,
+                  "detectedCommand": "GET"
+                }
+              ]
+            }
+          ],
+          "filterQuery": "(header[X-Chaos-Scenario] IS \"recs-hang\") AND (location IS \"/recommendations\") AND (command IS \"GET\")"
+        },
+        "effects": [
+          {
+            "latency": {
+              "mode": "LATENCY_MODE_FIXED",
+              "fixedMs": 8000
+            }
+          }
+        ],
+        "maxLatencyMs": 10000
+      }
+    ]
+  },
+  "generator": {
+    "stages": [
+      {
+        "virtualUsers": {
+          "virtualUsers": "1",
+          "requestDelay": {}
+        }
+      }
+    ],
+    "browser": {
+      "workers": 2,
+      "journeyTimeout": "60s"
+    }
+  },
+  "rules": [
+    {
+      "metricName": "browserJourneyPassPct",
+      "type": "TOO_LOW",
+      "value": 100,
+      "action": "ALERT"
+    }
+  ],
+  "cluster": {
+    "replayMode": "generator-only",
+    "logsCollected": false,
+    "logLevel": "info"
+  }
+}

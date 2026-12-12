@@ -1,0 +1,32 @@
+# The frontend only. With the responder answering its API calls from the
+# recording, nothing behind it has to be deployed. The page comes from a
+# ConfigMap that scripts/deploy.sh creates from app/site, so there is no image to build.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: shop-spa
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: shop-spa}
+  template:
+    metadata:
+      labels: {app: shop-spa}
+    spec:
+      containers:
+      - name: nginx
+        image: nginx:1.29-alpine
+        ports: [{containerPort: 80}]
+        volumeMounts:
+        - {name: site, mountPath: /usr/share/nginx/html/index.html, subPath: index.html}
+      volumes:
+      - name: site
+        configMap: {name: shop-spa}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: shop-spa
+spec:
+  selector: {app: shop-spa}
+  ports: [{port: 80, targetPort: 80}]

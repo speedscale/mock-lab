@@ -55,6 +55,8 @@ func main() {
 	topic := env("TOPIC", "orders")
 	subscription := env("SUBSCRIPTION", "orders-worker")
 	port := env("PORT", "8080")
+	// EVENT_TYPE lets the lab simulate a change in what the service publishes.
+	eventType := env("EVENT_TYPE", "order.created")
 
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
@@ -101,7 +103,7 @@ func main() {
 			return
 		}
 		data, _ := json.Marshal(o)
-		res := publisher.Publish(r.Context(), &pubsub.Message{Data: data, Attributes: map[string]string{"eventType": "order.created"}})
+		res := publisher.Publish(r.Context(), &pubsub.Message{Data: data, Attributes: map[string]string{"eventType": eventType}})
 		if _, err := res.Get(r.Context()); err != nil {
 			log.Printf("publish %s: %v", o.OrderID, err)
 			http.Error(w, `{"error":"publish failed"}`, http.StatusBadGateway)

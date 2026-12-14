@@ -43,6 +43,29 @@ No emulator runs and nothing reaches Google Cloud. The replay sends the five rec
 
 Every Pub/Sub call the mock served is in `.run/<timestamp>-replay/mocked`, tagged `HIT`: five `Publish`, the `StreamingPull`, and the `Acknowledge` and `ModifyAckDeadline` calls.
 
+## Check what the service published
+
+`make replay` checks the service's responses and what its worker processed. It does not look at what the service published, because the mock accepts any publish to a recorded topic. To compare the publishes with the recording too:
+
+```shell
+make check
+```
+
+The replay uses the `publish-check` test config in `proxymock/testconfigs`, which adds the `httpOutput` assertion for `/google.pubsub.v1.Publisher/Publish`, and reads the mock's observed output with `--mocks-out`. Fields that are the same in every recorded publish are compared, such as the topic and the `eventType` attribute. Fields that differ from order to order, such as the order ID, are not.
+
+To see it catch a change, make the service publish `order.placed` instead of `order.created`:
+
+```shell
+make regression
+```
+
+```
+ARGUMENT on attributes.eventType: recorded order.created, published order.placed (5 calls to /google.pubsub.v1.Publisher/Publish/projects/shop/topics/orders)
+the check caught the change in eventType
+```
+
+The replay of the orders still passes, and the worker still processes the five recorded orders, so only the publish check catches the change. `make regression` succeeds when the check fails, and fails if the check misses the change.
+
 ## What the mock sends to the subscriber
 
 The mock sends the messages recorded on the subscription, not the ones the service publishes during the replay. It times them from the moment the worker opens its stream, at the recorded pace, whether or not the replay has sent the matching order yet. A replay that changes what the service publishes still delivers the recorded messages.
@@ -70,10 +93,32 @@ client ──► :4143 proxymock ──► :8080 orders-loop ──► :18085 pr
 
 It posts five orders through port 4143, waits for the worker to process them, and stops the service so its stream is recorded. The recording replaces `proxymock/recording`: the orders under `localhost` and Pub/Sub under `localhost-8085`.
 
+## Run it in a cluster
+
+The `k8s` manifests run the same service in Kubernetes, with the Pub/Sub emulator in the cluster, for recording with the Speedscale sidecar and replaying from Speedscale cloud. Build the image where the cluster can use it. On minikube:
+
+```shell
+minikube image build -t orders-loop:local .
+kubectl apply -f k8s/demo.yaml
+```
+
+`demo.yaml` creates the `pubsub-roundtrip` namespace, the emulator, a job that creates the `orders` and `orders-load` topics and their subscriptions, and `orders-loop` with `PUBSUB_EMULATOR_HOST=pubsub-emulator:8085` and the Speedscale sidecar inject annotation. Without the Speedscale operator in the cluster, the annotation does nothing. `k8s/orders.yaml` is a job that posts the five orders to the service:
+
+```shell
+kubectl -n pubsub-roundtrip delete job send-orders --ignore-not-found
+kubectl apply -f k8s/orders.yaml
+```
+
+The [Pub/Sub guide](https://docs.speedscale.com/guides/message-brokers/google-pubsub/) walks through recording this deployment with the sidecar and replaying it in the cluster.
+
 ## Files
 
 | Path | What it is |
 | --- | --- |
 | `cmd/orders-loop` | The service under test |
-| `scripts/roundtrip.sh` | `record` and `replay` |
+| `scripts/roundtrip.sh` | `record` and `replay`, used by the Makefile |
 | `proxymock/recording` | The checked-in recording |
+| `proxymock/testconfigs/publish-check.json` | The test config `make check` uses to compare the publishes |
+| `Dockerfile` | The service's image, for a cluster |
+| `k8s/demo.yaml` | The emulator, its topics and subscriptions, and the service |
+| `k8s/orders.yaml` | A job that posts the five orders |

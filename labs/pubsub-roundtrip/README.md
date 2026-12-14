@@ -43,6 +43,29 @@ No emulator runs and nothing reaches Google Cloud. The replay sends the five rec
 
 Every Pub/Sub call the mock served is in `.run/<timestamp>-replay/mocked`, tagged `HIT`: five `Publish`, the `StreamingPull`, and the `Acknowledge` and `ModifyAckDeadline` calls.
 
+## Check what the service published
+
+`make replay` checks the service's responses and what its worker processed. It does not look at what the service published, because the mock accepts any publish to a recorded topic. To compare the publishes with the recording too:
+
+```shell
+make check
+```
+
+The replay uses the `publish-check` test config in `proxymock/testconfigs`, which adds the `httpOutput` assertion for `/google.pubsub.v1.Publisher/Publish`, and reads the mock's observed output with `--mocks-out`. Fields that are the same in every recorded publish are compared, such as the topic and the `eventType` attribute. Fields that differ from order to order, such as the order ID, are not.
+
+To see it catch a change, make the service publish `order.placed` instead of `order.created`:
+
+```shell
+make regression
+```
+
+```
+ARGUMENT on attributes.eventType: recorded order.created, published order.placed (5 calls to /google.pubsub.v1.Publisher/Publish/projects/shop/topics/orders)
+the check caught the change in eventType
+```
+
+The replay of the orders still passes, and the worker still processes the five recorded orders, so only the publish check catches the change. `make regression` succeeds when the check fails, and fails if the check misses the change.
+
 ## What the mock sends to the subscriber
 
 The mock sends the messages recorded on the subscription, not the ones the service publishes during the replay. It times them from the moment the worker opens its stream, at the recorded pace, whether or not the replay has sent the matching order yet. A replay that changes what the service publishes still delivers the recorded messages.
@@ -93,8 +116,9 @@ The [Pub/Sub guide](https://docs.speedscale.com/guides/message-brokers/google-pu
 | Path | What it is |
 | --- | --- |
 | `cmd/orders-loop` | The service under test |
-| `scripts/roundtrip.sh` | `record` and `replay` |
+| `scripts/roundtrip.sh` | `record` and `replay`, used by the Makefile |
 | `proxymock/recording` | The checked-in recording |
+| `proxymock/testconfigs/publish-check.json` | The test config `make check` uses to compare the publishes |
 | `Dockerfile` | The service's image, for a cluster |
 | `k8s/demo.yaml` | The emulator, its topics and subscriptions, and the service |
 | `k8s/orders.yaml` | A job that posts the five orders |

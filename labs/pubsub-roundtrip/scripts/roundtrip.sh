@@ -6,12 +6,16 @@
 #
 #   scripts/roundtrip.sh record    record against the Pub/Sub emulator
 #   scripts/roundtrip.sh replay    replay with the emulator stopped
+#
+# TEST_CONFIG=publish-check also compares what the service published with the
+# recording; EVENT_TYPE changes what the service publishes.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
 PROXYMOCK=${PROXYMOCK:-proxymock}
 RECORDING=${RECORDING:-proxymock/recording}
 SUBSCRIBE_WHILE_RECORDING=${SUBSCRIBE_WHILE_RECORDING:-true}
+TEST_CONFIG=${TEST_CONFIG:-}
 EMULATOR=pubsub-roundtrip-emulator
 RUN=.run/$(date +%Y%m%d-%H%M%S)-$1
 mkdir -p "$RUN"
@@ -36,6 +40,17 @@ wait_processed() {
   done
   echo "processed: $(processed)"
   $ok
+}
+
+# replay_failed shows what the publish check found, or the end of the replay log.
+replay_failed() {
+  echo "replay failed, see $RUN/replay.log"
+  local diff="$RUN/replayed/http-output-diff.json"
+  if [ -f "$diff" ] && jq -e '.differences | length > 0' "$diff" >/dev/null; then
+    jq -r '.differences[] | "\(.kind) on \(.field): recorded \(.expected), published \(.actual) (\(.count) calls to \(.endpoint))"' "$diff"
+  else
+    tail -30 "$RUN/replay.log"
+  fi
 }
 
 go build -buildvcs=false -o bin/orders-loop ./cmd/orders-loop
@@ -74,9 +89,12 @@ replay)
   PUBSUB_EMULATOR_HOST=localhost:18085 ./bin/orders-loop >"$RUN/app.log" 2>&1 &
   APP=$!; PIDS+=($APP)
   wait_port 8080
-  "$PROXYMOCK" replay --in "$RECORDING" --test-against http://localhost:8080 --out "$RUN/replayed" \
-    --fail-if 'requests.failed!=0' --no-cert-install >"$RUN/replay.log" 2>&1 || { echo "replay failed, see $RUN/replay.log"; tail -30 "$RUN/replay.log"; exit 1; }
-  echo "replay: 5 orders sent, 0 failed"
+  # the publishes are compared from the mock's observed output, so the replay needs its directory
+  CHECK=()
+  [ -n "$TEST_CONFIG" ] && CHECK=(--test-config "$TEST_CONFIG" --mocks-out "$RUN/mocked")
+  "$PROXYMOCK" replay --in "$RECORDING" --test-against http://localhost:8080 --out "$RUN/replayed" "${CHECK[@]}" \
+    --fail-if 'requests.failed!=0' --no-cert-install >"$RUN/replay.log" 2>&1 || { replay_failed; exit 1; }
+  echo "replay: 5 orders sent, 0 failed${TEST_CONFIG:+, publishes match the recording}"
   wait_processed 150 || { echo "the worker did not process each recorded order exactly once, see $RUN/app.log and $RUN/mocked"; exit 1; }
   kill -TERM "$APP"; wait "$APP" || true
   sleep 1

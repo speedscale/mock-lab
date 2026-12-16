@@ -131,3 +131,4 @@ node_modules/
 /labs/llm-streaming/bin/
 /labs/llm-streaming/proxymock.log
 /labs/llm-streaming/model-server.log
+/.ai/

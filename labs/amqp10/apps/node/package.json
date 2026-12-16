@@ -1,0 +1,13 @@
+{
+  "name": "orders-node",
+  "private": true,
+  "description": "Node.js version of the amqp10 lab's order service, on rhea.",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "rhea": "3.0.5"
+  }
+}

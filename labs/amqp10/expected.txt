@@ -1,0 +1,8 @@
+POST /orders 202 {"id":"ord-001","queue":"orders"}
+POST /orders 202 {"id":"ord-002","queue":"orders"}
+POST /orders 202 {"id":"ord-003","queue":"orders"}
+POST /orders 400 {"error":"bad request"}
+POST /orders 202 {"id":"ord-004","queue":"orders"}
+POST /exports 202 {"id":"exp-001","rows":20000,"bytes":400022,"sha256":"221aecaf010b04dacfdc556515c0b80a7d3d4b5f26bf6c84a463a932aae91e5f"}
+POST /exports 400 {"error":"bad request"}
+GET /processed 200 {"orders":[{"id":"ord-001","sku":"BK-ROAD-58","quantity":1},{"id":"ord-002","sku":"HL-AERO","quantity":2},{"id":"ord-004","sku":"PD-CLIP","quantity":3}],"dead_letters":["ord-003"],"exports":[{"id":"exp-001","rows":20000,"bytes":400022,"sha256":"221aecaf010b04dacfdc556515c0b80a7d3d4b5f26bf6c84a463a932aae91e5f"}]}

@@ -1,0 +1,20 @@
+# ActiveMQ Artemis for the amqp10 lab. AMQP 1.0 is on by default, on 127.0.0.1:5672 here, and the image runs
+# natively on amd64 and arm64.
+services:
+  artemis:
+    image: apache/activemq-artemis:2.44.0
+    environment:
+      ARTEMIS_USER: ${ARTEMIS_USER:-artemis}
+      ARTEMIS_PASSWORD: ${ARTEMIS_PASSWORD:-artemis}
+      # Creates orders and exports as anycast queues. An address a client creates by attaching to it is
+      # multicast, and drops what is sent to it before a consumer attaches.
+      EXTRA_ARGS: --http-host 0.0.0.0 --relax-jolokia --queues orders:anycast,exports:anycast
+    ports:
+      - "127.0.0.1:${AMQP_HOST_PORT:-5672}:5672"
+      - "127.0.0.1:${ARTEMIS_CONSOLE_PORT:-8161}:8161"
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/5672"]
+      interval: 2s
+      timeout: 3s
+      retries: 60
+      start_period: 5s

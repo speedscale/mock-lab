@@ -27,5 +27,6 @@ Companion scenarios. Each directory has its own README and is independent of the
 | [pubsub-roundtrip](pubsub-roundtrip/README.md) | Run a service that publishes to a Pub/Sub topic and reads it back through a subscription with no broker: the mock accepts its publishes and sends the recorded messages to its subscriber |
 | [sqlserver](sqlserver/README.md) | Record a shop API in Go, Java, Node.js and Python on SQL Server, run it with SQL Server mocked, and replay its recorded SQL against the database as a regression and a load test |
 | [oracle](oracle/README.md) | Record a shop API in Go, Java, Node.js and Python on Oracle Database, run it with Oracle mocked, and replay its recorded SQL against the database as a regression and a load test |
+| [amqp10](amqp10/README.md) | Publish and consume orders over AMQP 1.0 on ActiveMQ Artemis from Go, Java, Node.js and Python, with a rejected order moved to the dead letter queue and an export that spans several transfer frames |
 
 The reference API and traffic tools live in [shared/](../shared/README.md). The reusable baseline lives in the root [proxymock workspace](../proxymock/README.md).

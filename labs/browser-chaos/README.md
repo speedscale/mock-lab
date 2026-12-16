@@ -16,7 +16,7 @@ The docs cover chaos rules in [Chaos Engineering](https://docs.speedscale.com/co
 - `app/site/index.html` is the frontend, a one-page shop. **Load items** calls `GET /items`, which the page needs, and `GET /recommendations`, a side panel it can do without. Both are on `http://api.localtest.me:8081`, a separate origin. The page retries `/items` once on a 5xx, says so when it is slow, shows a readable error with a **Try again** button, shows **Price unavailable** for a missing price, and gives the side panel two seconds before giving up on it.
 - `app/api/server.js` is the API. Only recording needs it.
 - `journeys/` holds seven journeys. Each one names its chaos scenario in an `X-Chaos-Scenario` header, set with Playwright's `extraHTTPHeaders`, so the browser sends it on every call.
-- `config/browser-chaos.json` is the test config. Its `chaos.rules` match on that header, so each rule perturbs only its own journey's calls and all seven run together in one replay.
+- `config/browser-chaos.json` is the test config. Its `chaos.rules` match on that header, so each rule perturbs only its own journey's calls and all seven run together in one replay. Its `chaosFired` assertion requires every rule to fire, which a Speedscale cloud report checks.
 - `proxymock/recording/` is a committed recording of the two API calls behind the baseline journey, made with `make record`.
 
 | Journey | Rule | What the rule does | What the journey expects |
@@ -27,7 +27,7 @@ The docs cover chaos rules in [Chaos Engineering](https://docs.speedscale.com/co
 | `items-down.spec.ts` | `items-down` | every `GET /items` answers 503 | the error and **Try again**, and the side panel still loads |
 | `bad-body.spec.ts` | `bad-body` | `GET /items` answers 200 with a corrupt body | a readable error |
 | `null-price.spec.ts` | `null-price` | the first item's `price` is `null` | **Price unavailable** for that item |
-| `recs-hang.spec.ts` | `recs-hang` | `GET /recommendations` takes 8 seconds longer | the items, and the side panel gives up |
+| `recs-hang.spec.ts` | `recs-hang` | `GET /recommendations` stalls for 8 seconds, then the connection closes | the items, and the side panel gives up |
 
 The flaky rule matches only the request with `X-Attempt: 1`, a header the page sends with each attempt, so the retry gets the recorded answer every time.
 
@@ -190,7 +190,7 @@ make cluster
 
 The replay misses its goal, and each failed journey's screenshot, trace and error context are downloaded to `browser-artifacts/<report id>/`. Put the resilient build back with `make deploy`. `make verify-cluster` runs both replays and checks each result.
 
-`make cloud` runs the same replay with the snapshot and report in Speedscale cloud. The report's **Journeys** tab shows each journey's steps and calls, and the responder's traffic in the report carries the `X-Speedscale-Chaos` tag on each perturbed call.
+`make cloud` runs the same replay with the snapshot and report in Speedscale cloud. The report's **Journeys** tab shows each journey's steps and calls, and the responder's traffic in the report carries the `X-Speedscale-Chaos` tag on each perturbed call. The report also scores the `chaosFired` assertion: its **Mocked Responses** tab lists each rule under **Chaos rules** with the calls it matched and the responses it perturbed, and a rule that never fired ends the report in Missed Goals. Local and cloud-free cluster replays don't score `chaosFired`, which is why step 3 checks the rules by running the journeys with no chaos.
 
 ## Clean up
 

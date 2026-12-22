@@ -1,0 +1,113 @@
+# The storefront and order API, plus the three services it calls. Every pod runs
+# app.mjs from a ConfigMap that run.sh creates, so there is no image to build.
+apiVersion: v1
+kind: Service
+metadata: {name: order-preview, namespace: order-preview-lab}
+spec:
+  selector: {app: order-preview}
+  ports: [{name: http, port: 43170}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: order-preview, namespace: order-preview-lab}
+spec:
+  selector: {matchLabels: {app: order-preview}}
+  template:
+    metadata: {labels: {app: order-preview}}
+    spec:
+      terminationGracePeriodSeconds: 1
+      containers:
+      - name: order-preview
+        image: node:22-alpine
+        command: [node, /app/app.mjs, orders]
+        env:
+        - {name: HOST, value: 0.0.0.0}
+        - {name: INVENTORY_URL, value: "http://inventory.order-preview-lab.svc.cluster.local:43171"}
+        - {name: PRICING_URL, value: "http://pricing.order-preview-lab.svc.cluster.local:43172"}
+        - {name: DELIVERY_URL, value: "http://delivery.order-preview-lab.svc.cluster.local:43173"}
+        ports: [{containerPort: 43170}]
+        readinessProbe: {httpGet: {path: /health, port: 43170}, periodSeconds: 2}
+        resources: {requests: {cpu: 20m, memory: 64Mi}, limits: {memory: 192Mi}}
+        volumeMounts: [{name: app, mountPath: /app}]
+      volumes: [{name: app, configMap: {name: order-preview-app}}]
+---
+apiVersion: v1
+kind: Service
+metadata: {name: inventory, namespace: order-preview-lab}
+spec:
+  selector: {app: inventory}
+  ports: [{name: http, port: 43171}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: inventory, namespace: order-preview-lab}
+spec:
+  selector: {matchLabels: {app: inventory}}
+  template:
+    metadata: {labels: {app: inventory}}
+    spec:
+      terminationGracePeriodSeconds: 1
+      containers:
+      - name: inventory
+        image: node:22-alpine
+        command: [node, /app/app.mjs, inventory]
+        env: [{name: HOST, value: 0.0.0.0}]
+        ports: [{containerPort: 43171}]
+        readinessProbe: {httpGet: {path: /health, port: 43171}, periodSeconds: 2}
+        resources: {requests: {cpu: 20m, memory: 64Mi}, limits: {memory: 192Mi}}
+        volumeMounts: [{name: app, mountPath: /app}]
+      volumes: [{name: app, configMap: {name: order-preview-app}}]
+---
+apiVersion: v1
+kind: Service
+metadata: {name: pricing, namespace: order-preview-lab}
+spec:
+  selector: {app: pricing}
+  ports: [{name: http, port: 43172}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: pricing, namespace: order-preview-lab}
+spec:
+  selector: {matchLabels: {app: pricing}}
+  template:
+    metadata: {labels: {app: pricing}}
+    spec:
+      terminationGracePeriodSeconds: 1
+      containers:
+      - name: pricing
+        image: node:22-alpine
+        command: [node, /app/app.mjs, pricing]
+        env: [{name: HOST, value: 0.0.0.0}]
+        ports: [{containerPort: 43172}]
+        readinessProbe: {httpGet: {path: /health, port: 43172}, periodSeconds: 2}
+        resources: {requests: {cpu: 20m, memory: 64Mi}, limits: {memory: 192Mi}}
+        volumeMounts: [{name: app, mountPath: /app}]
+      volumes: [{name: app, configMap: {name: order-preview-app}}]
+---
+apiVersion: v1
+kind: Service
+metadata: {name: delivery, namespace: order-preview-lab}
+spec:
+  selector: {app: delivery}
+  ports: [{name: http, port: 43173}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: delivery, namespace: order-preview-lab}
+spec:
+  selector: {matchLabels: {app: delivery}}
+  template:
+    metadata: {labels: {app: delivery}}
+    spec:
+      terminationGracePeriodSeconds: 1
+      containers:
+      - name: delivery
+        image: node:22-alpine
+        command: [node, /app/app.mjs, delivery]
+        env: [{name: HOST, value: 0.0.0.0}]
+        ports: [{containerPort: 43173}]
+        readinessProbe: {httpGet: {path: /health, port: 43173}, periodSeconds: 2}
+        resources: {requests: {cpu: 20m, memory: 64Mi}, limits: {memory: 192Mi}}
+        volumeMounts: [{name: app, mountPath: /app}]
+      volumes: [{name: app, configMap: {name: order-preview-app}}]

@@ -1,0 +1,53 @@
+{
+  "id": "order-preview-latency-4s",
+  "version": 3,
+  "generator": {
+    "stages": [
+      {
+        "virtualUsers": {
+          "virtualUsers": "1",
+          "requestDelay": {}
+        }
+      }
+    ]
+  },
+  "responder": {
+    "withReport": true,
+    "passthroughMode": false
+  },
+  "chaos": {
+    "rules": [
+      {
+        "id": "delivery-latency-4s",
+        "name": "delivery takes 4 seconds",
+        "percent": 100,
+        "scope": {
+          "conditions": [
+            {
+              "filters": [
+                {
+                  "include": true,
+                  "network_address": "delivery.order-preview-lab.svc.cluster.local:43173"
+                }
+              ]
+            }
+          ],
+          "filterQuery": "(networkaddr IS \"delivery.order-preview-lab.svc.cluster.local:43173\")"
+        },
+        "effects": [
+          {
+            "latency": {
+              "mode": "LATENCY_MODE_FIXED",
+              "fixedMs": 4000
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "cluster": {
+    "replayMode": "responder-only",
+    "logsCollected": true,
+    "logLevel": "info"
+  }
+}

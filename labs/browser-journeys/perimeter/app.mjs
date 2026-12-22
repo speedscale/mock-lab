@@ -1,7 +1,7 @@
 import http from 'node:http';
 import { readFileSync } from 'node:fs';
 
-const host = '127.0.0.1';
+const host = process.env.HOST ?? '127.0.0.1';
 const product = 'WH-100';
 const storefrontPort = 43170;
 const services = {
@@ -15,9 +15,15 @@ function json(response, status, body) {
   response.end(JSON.stringify(body));
 }
 
-function dependency({ port, path }) {
+function dependency([name, { port, path }]) {
   return new Promise((resolve, reject) => {
-    const url = new URL(path + '?sku=' + product, 'http://' + host + ':' + port);
+    const origin = process.env[name.toUpperCase() + '_URL'] ?? 'http://127.0.0.1:' + port;
+    const url = new URL(path + '?sku=' + product, origin);
+    const started = Date.now();
+    const failed = error => {
+      console.log(url.pathname + ': ' + (error.code ?? error.message) + ' after ' + (Date.now() - started) + 'ms');
+      reject(error);
+    };
     const proxy = process.env.ORDER_PROXY ? new URL(process.env.ORDER_PROXY) : null;
     const request = http.get({
       hostname: proxy?.hostname ?? url.hostname,
@@ -36,11 +42,11 @@ function dependency({ port, path }) {
         for await (const chunk of response) body += chunk;
         resolve(JSON.parse(body));
       } catch (error) {
-        reject(error);
+        failed(error);
       }
     });
     request.setTimeout(2500, () => request.destroy(new Error('Dependency timed out')));
-    request.on('error', reject);
+    request.on('error', failed);
   }).catch(() => null);
 }
 
@@ -65,7 +71,8 @@ if (role === 'orders') {
       return;
     }
     if (url.pathname !== '/api/order-preview') return json(response, 404, { error: 'Unknown route' });
-    const [inventory, pricing, delivery] = await Promise.all(Object.values(services).map(dependency));
+    console.log('Order preview requested');
+    const [inventory, pricing, delivery] = await Promise.all(Object.entries(services).map(dependency));
     json(response, 200, {
       inventory,
       pricing,
@@ -76,6 +83,7 @@ if (role === 'orders') {
 } else if (Object.hasOwn(services, role)) {
   const { port, path, data } = services[role];
   start(port, (url, response) => {
+    console.log('Received ' + url.pathname + url.search);
     if (url.pathname === path && url.searchParams.get('sku') === product) {
       return json(response, 200, data);
     }

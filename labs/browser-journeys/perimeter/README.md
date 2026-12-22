@@ -28,3 +28,5 @@ The healthy run displays 24 in stock, $129.00, and two business days, then enabl
 The runner checks that the downstream ports are closed before starting. The proxy refuses unmatched traffic. It prints an evidence directory containing the browser journey summary, browser screenshot, and the responder's observed HTTP results. The browser summary follows the storefront requests. The responder records all three server-side mock matches. The order service log shows the status it actually received after fault injection.
 
 To capture fresh synthetic responses, run `bash run.sh record`. That mode starts all three origins and captures the order service's outbound calls. Use `PERIMETER_RECORDING=/absolute/path/to/capture bash run.sh pass` to replay a fresh capture. Each invocation stops the processes it started.
+
+To keep inventory and pricing live and break only delivery in Kubernetes, see [Break one server-side dependency in a cluster](cluster/README.md).

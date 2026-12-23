@@ -6,7 +6,7 @@ We tested with Node.js 24.19.0 and 22.24.0. The tests run the example and a mock
 
 ## Check the dashboard
 
-Use a local checkout, or select **Code → Download ZIP** on the repository home page and extract it. From the repository root, run the focused test.
+Use a checkout of this revision or extract the matching ZIP linked with the exercise. Start in the repository root that contains `languages/node/order-check/check.mjs`. Run the dashboard test first.
 
 ```sh
 cd languages/node/order-check

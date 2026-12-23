@@ -11,14 +11,22 @@ echo "Demo files and results in $work"
 git archive HEAD index.js proxymock/recording proxymock/blueprints proxymock/testconfigs proxymock/applications | tar -xf - -C "$work"
 cd "$work"
 unset PORT DOWNSTREAM_URL
+# Only the dashboard and replay may bypass the mock proxy.
+export NO_PROXY=127.0.0.1,localhost,::1
+export no_proxy="$NO_PROXY"
 rec=proxymock/recording
 for status in pending created; do
   mkdir "$status"
   sed -e 's@p === "/api/stats"@p === "/api/stats" || (m === "GET" \&\& p.startsWith("/api/stats?"))@' \
+      -e 's/server.listen(PORT, /server.listen(PORT, "127.0.0.1", /' \
       -e "s/status: \"created\"/status: \"$status\"/" index.js > demo.mjs
-  NODE_USE_ENV_PROXY=1 NODE_EXTRA_CA_CERTS="$HOME/.speedscale/certs/tls.crt" \
+  grep -q '^server.listen(PORT, "127\.0\.0\.1",' demo.mjs || {
+    echo "Cannot restrict the demo to loopback. Check index.js." >&2
+    exit 1
+  }
+  NODE_EXTRA_CA_CERTS="$HOME/.speedscale/certs/tls.crt" \
     proxymock mock --in "$rec" --out "$status/mock" --no-cert-install \
-    --no-passthrough -- node demo.mjs > "$status/mock.log" 2>&1 &
+    --no-passthrough -- node --use-env-proxy demo.mjs > "$status/mock.log" 2>&1 &
   pid=$!
   trap 'kill "$pid" 2>/dev/null || true; wait "$pid" || true' EXIT
   for i in {1..60}; do
@@ -33,9 +41,9 @@ for status in pending created; do
     echo "App did not start. Check $work/$status/mock.log" >&2
     exit 1
   fi
-  node --input-type=module <<'NODE'
+  node --no-use-env-proxy --input-type=module <<'NODE'
 import assert from "node:assert/strict";
-const stats = "http://localhost:8080/api/stats";
+const stats = "http://127.0.0.1:8080/api/stats";
 for (const url of [stats, stats + "?utm_source=dashboard"]) {
   const res = await fetch(url, { signal: AbortSignal.timeout(10000) });
   assert.equal(res.status, 200);
@@ -44,7 +52,7 @@ for (const url of [stats, stats + "?utm_source=dashboard"]) {
 console.log("Dashboard passed");
 NODE
   rc=0
-  proxymock replay --in "$rec" --test-against http://localhost:8080 \
+  proxymock replay --in "$rec" --test-against http://127.0.0.1:8080 \
     --out "$status/replay" --fail-if 'requests.response-match-pct < 100' \
     --timeout 45s -o json > "$status/result.json" || rc=$?
   kill "$pid"

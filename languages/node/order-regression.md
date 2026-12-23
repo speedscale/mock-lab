@@ -18,7 +18,7 @@ git grep -hE '^(POST .*/api/orders |GET .*/api/orders/|HTTP/1.1 |  "status")' --
 
 ## Run the comparison
 
-From the repository root, use Git, tar, Bash, Node 24 and [proxymock](https://docs.speedscale.com/proxymock/getting-started/installation/). We tested with Node 24.19.0 and an initialized proxymock v2.5.1578 on macOS. The local certificate must exist at `~/.speedscale/certs/tls.crt`. Leave ports 8080 and 4140 free.
+Run this from the root of a Git checkout. The ZIP works for the offline exercise only. You need tar, Bash, Node.js with `--use-env-proxy` support and [proxymock](https://docs.speedscale.com/proxymock/getting-started/installation/). We tested with Node 24.19.0 and an initialized proxymock v2.5.1578 on macOS. The local certificate must exist at `~/.speedscale/certs/tls.crt`. Leave ports 8080 and 4140 free.
 
 ```bash
 bash languages/node/check-order.sh

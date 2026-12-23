@@ -11,6 +11,7 @@ The store is the companion app for the frontend testing video series. Each secti
 | A button was renamed. Do I rewrite the test? | [4. Heal a journey](#4-heal-a-journey) |
 | Did a backend change break the frontend? | [5. Compare with the real APIs](#5-compare-with-the-real-apis) |
 | Is the page fast, stable and accessible? | [6. Performance and accessibility budgets](#6-performance-and-accessibility-budgets) |
+| Is the total right for every product, quantity and discount? | [8. Check prices for many products](#8-check-prices-for-many-products) |
 | Can I record in staging and replay in dev? | [7. Record in one cluster namespace, replay in another](#7-record-in-one-cluster-namespace-replay-in-another) |
 
 The docs cover every flag and setting: [Browser Journeys](https://docs.speedscale.com/guides/browser-journeys/).
@@ -20,11 +21,13 @@ The docs cover every flag and setting: [Browser Journeys](https://docs.speedscal
 | Path | What it is |
 | --- | --- |
 | `web/` | The frontend: React 19, Vite and React Router. `serve.mjs` serves the build and writes `/config.js` from `API_BASE` and `BUGS` at start, so one image runs in every environment. |
-| `services/gateway/` | Node. Sign-in (HS256 JWT), and the only API the browser calls. It sends a custom `x-client-version` header, so the browser makes a CORS preflight first, as a real cross-origin frontend does. |
-| `services/catalog/` | Go. 18 products in four categories, with search, filters and pages. `API_CHANGE=price-cents` renames `price` to `priceCents`. |
+| `services/gateway/` | Node. Sign-in (HS256 JWT), cart totals, and the only API the browser calls. Three or more of one item take 10% off it. It sends a custom `x-client-version` header, so the browser makes a CORS preflight first, as a real cross-origin frontend does. |
+| `services/catalog/` | Go. 18 products in four categories, with search, filters and pages. The Istio Sail Desk Lamp is sold out. `API_CHANGE=price-cents` renames `price` to `priceCents`. |
 | `services/orders/` | Python and SQLite. Places orders and charges the card through payments. |
 | `services/payments/` | Node. A stand-in for a third-party card processor. `tok_declined` is declined. |
 | `journeys/` | Five Playwright journeys: browse and search, a product page with a delivery estimate, cart totals, a checkout that places an order, and a declined card. |
+| `cart-scenarios/` | One cart journey that runs once per row of `cart.csv`: product, quantity, expected total, and whether the product can be bought. |
+| `proxymock/cart/` | A committed recording of the cart journey, with its own test config, `cart-isolation`. |
 | `proxymock/recorded/` | A committed recording of the journeys: 35 API calls and the journeys themselves. |
 | `proxymock/testconfigs/` | `recorded-isolation`, written by `proxymock journeys record`, and `recorded-perf`, which adds web vitals and accessibility budgets. |
 | `k8s/` | Kustomize: a `staging` namespace with the whole store and a `dev` namespace with only the frontend and gateway. |
@@ -116,6 +119,8 @@ The other regressions:
 | `slow-render` | Pages render 2.5 seconds late | `recorded-perf`: LCP over budget |
 | `layout-shift` | A banner pushes the page down after load | `recorded-perf`: CLS over budget |
 | `a11y` | Low-contrast prices and a badge image without alt text | `recorded-perf`: critical accessibility violations |
+| `total-off-by-a-cent` | The page shows one cent less than the API's total | The journeys that check a total, and [section 8](#8-check-prices-for-many-products) |
+| `missing-add-button` | The etcd Consensus Mug loses its button in the shop list | [Section 8](#8-check-prices-for-many-products) |
 
 ## 4. Heal a journey
 
@@ -234,6 +239,40 @@ Then:
 The journeys run one browser at a time (`workers: 1` in `journeys/playwright.config.ts`). In a pod, Playwright counts the node's CPUs, not the pod's limit, and starts that many browsers.
 
 Status, Dec 8: all six steps verified on minikube. The cluster frontend replay passed 5 of 5 with no calls missing from the recording, and the gateway replay passed 201 of 201 assertions with catalog and orders answered from the recording. On a single node, give the replay room: with other demos running, the journeys timed out while Chromium loaded pages.
+
+## 8. Check prices for many products
+
+`cart-scenarios/cart.csv` has one row per case:
+
+```csv
+Scenario,Product ID,Product,Category,Quantity,Expected total,Checkout
+One hoodie with shipping,kube-hoodie,Kubernetes Hoodie,Apparel,1,$64.32,enabled
+Three mugs get 10% off,etcd-mug,etcd Consensus Mug,Drinkware,3,$52.66,enabled
+Three bottles ship free after 10% off,cilium-bottle,Cilium Water Bottle,Drinkware,3,$81.65,enabled
+Two zip hoodies ship free,otel-zip,OpenTelemetry Zip Hoodie,Apparel,2,$133.92,enabled
+Sold-out lamp,istio-lamp,Istio Sail Desk Lamp,Desk,1,,disabled
+```
+
+`cart.spec.ts` runs once for each row, and each row is a test of its own. `scenarios.ts` reads the file and compares amounts to the cent. It needs only Playwright, so the journey also runs without proxymock.
+
+This section needs proxymock newer than v2.5.1696, which explains a failed total. With only the frontend running (`make frontend`):
+
+```bash
+make replay-cart
+```
+
+All five pass. Now try each way it can fail:
+
+- **The page shows the wrong total.** Start the frontend with `make bug BUGS=total-off-by-a-cent` and replay. The four rows with a total fail, and each names the API call that returned the right one: a frontend defect.
+- **The recording holds the wrong total.** In a file under `proxymock/cart/`, change the hoodie's `64.32` to `63.32` and replay with the normal frontend. The hoodie fails, and the output says the recording is wrong, not the frontend. Undo it with `git checkout proxymock/cart`.
+- **A product's button is gone.** Start the frontend with `make bug BUGS=missing-add-button`. The mug fails and the bottle, on the same page, passes. `proxymock journeys heal` does not use the bottle's button in its place, because that would buy another product.
+- **A product was never recorded.** Add this row to `proxymock/cart/journeys/cart.csv` and replay. The notebook fails, and the output says its call is not in the recording:
+
+  ```csv
+  Notebook nobody recorded,grpc-notebook,gRPC Dot-grid Notebook,Desk,2,$38.40,enabled
+  ```
+
+To add a product for good, add its row to `cart-scenarios/cart.csv`, start the store with `make store`, and run `make record-cart`. The spec does not change.
 
 ## Clean up
 

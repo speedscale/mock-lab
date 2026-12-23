@@ -1,4 +1,4 @@
-export type Bug = 'rename-checkout' | 'search-param' | 'slow-render' | 'layout-shift' | 'a11y';
+export type Bug = 'rename-checkout' | 'search-param' | 'slow-render' | 'layout-shift' | 'a11y' | 'total-off-by-a-cent' | 'missing-add-button';
 
 declare global {
   interface Window {

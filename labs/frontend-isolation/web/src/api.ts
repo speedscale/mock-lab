@@ -1,4 +1,4 @@
-import { config } from './config';
+import { bug, config } from './config';
 
 export interface ProductSummary {
   id: string;
@@ -8,10 +8,10 @@ export interface ProductSummary {
   image: string;
   rating: number;
   featured: boolean;
+  stock: number;
 }
 export interface Product extends ProductSummary {
   description: string;
-  stock: number;
   reviews: { author: string; rating: number; text: string }[];
 }
 export interface Page<T> {
@@ -23,6 +23,7 @@ export interface Page<T> {
 export interface Quote {
   lines: { productId: string; name: string; price: number; qty: number }[];
   subtotal: number;
+  discount: number;
   shipping: number;
   tax: number;
   total: number;
@@ -66,3 +67,6 @@ export async function api<T>(path: string, init: { method?: string; body?: unkno
 }
 
 export const money = (n: number) => `$${n.toFixed(2)}`;
+
+/** A quote's total. total-off-by-a-cent shows one cent less than the API's. */
+export const quoteTotal = (q: Quote) => money(bug('total-off-by-a-cent') ? q.total - 0.01 : q.total);

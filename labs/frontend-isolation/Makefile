@@ -1,4 +1,5 @@
 .PHONY: install build store frontend test record perf-config replay replay-perf \
+	test-cart record-cart replay-cart \
 	bug heal mock-real replay-real k8s-up browser-mocks staging-replay-local \
 	cluster-replay cluster-replay-gateway cluster-replay-cloud clean
 
@@ -6,7 +7,8 @@ PROXYMOCK ?= proxymock
 RECORDING ?= proxymock/recorded
 FRONTEND ?= http://localhost:4173
 KUBE_CONTEXT ?= minikube
-# BUGS for `make bug`: rename-checkout, search-param, slow-render, layout-shift, a11y
+# BUGS for `make bug`: rename-checkout, search-param, slow-render, layout-shift, a11y,
+# total-off-by-a-cent, missing-add-button
 BUGS ?= search-param
 
 # Playwright, axe-core and Chromium for the journeys, and the frontend's packages.
@@ -50,6 +52,17 @@ replay:
 
 replay-perf:
 	$(PROXYMOCK) replay --in $(RECORDING) --test-config recorded-perf
+
+# The cart journey, once for each row of cart-scenarios/cart.csv: against the
+# running store, recorded from it, and as an isolation test.
+test-cart:
+	npx playwright test --config cart-scenarios/playwright.config.ts
+
+record-cart:
+	$(PROXYMOCK) journeys record --browser cart-scenarios --url $(FRONTEND) --out proxymock/cart
+
+replay-cart:
+	$(PROXYMOCK) replay --in proxymock/cart --test-config cart-isolation
 
 # Proposes new locators for journeys that broke on a UI change. Add --write or --pr.
 heal:

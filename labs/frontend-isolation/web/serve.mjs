@@ -4,7 +4,8 @@
 //   PORT       listen port (default 4173)
 //   API_BASE   where the browser calls the API (default http://api.localtest.me:8080)
 //   BUGS       comma-separated deliberate bugs: rename-checkout, search-param,
-//              slow-render, layout-shift, a11y
+//              slow-render, layout-shift, a11y, total-off-by-a-cent,
+//              missing-add-button
 import http from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';

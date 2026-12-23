@@ -1,0 +1,6 @@
+Scenario,Product ID,Product,Category,Quantity,Expected total,Checkout
+One hoodie with shipping,kube-hoodie,Kubernetes Hoodie,Apparel,1,$64.32,enabled
+Three mugs get 10% off,etcd-mug,etcd Consensus Mug,Drinkware,3,$52.66,enabled
+Three bottles ship free after 10% off,cilium-bottle,Cilium Water Bottle,Drinkware,3,$81.65,enabled
+Two zip hoodies ship free,otel-zip,OpenTelemetry Zip Hoodie,Apparel,2,$133.92,enabled
+Sold-out lamp,istio-lamp,Istio Sail Desk Lamp,Desk,1,,disabled

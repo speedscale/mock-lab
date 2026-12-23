@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 
-import { api, money, Quote } from '../api';
+import { api, money, Quote, quoteTotal } from '../api';
 import { useStore } from '../state';
 
 export default function Cart() {
@@ -64,10 +64,11 @@ export default function Cart() {
         {quote && (
           <div style={{ marginTop: 14 }}>
             <div>Subtotal {money(quote.subtotal)}</div>
+            {quote.discount > 0 && <div>Discount −{money(quote.discount)}</div>}
             <div>Shipping {quote.shipping === 0 ? 'Free' : money(quote.shipping)}</div>
             <div>Tax {money(quote.tax)}</div>
             <div className='price' data-testid='cart-total'>
-              Total {money(quote.total)}
+              Total {quoteTotal(quote)}
             </div>
           </div>
         )}

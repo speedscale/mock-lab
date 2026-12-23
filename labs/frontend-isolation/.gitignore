@@ -6,6 +6,7 @@ browser-artifacts/
 proxymock/results/
 proxymock/my-recording/
 proxymock/recorded/.replay/
+proxymock/cart/.replay/
 services/orders/orders.db
 # Pulled from Speedscale cloud and derived from it in section 7.
 proxymock/snapshot-*/

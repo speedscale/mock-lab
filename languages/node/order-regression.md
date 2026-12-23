@@ -18,13 +18,15 @@ git grep -hE '^(POST .*/api/orders |GET .*/api/orders/|HTTP/1.1 |  "status")' --
 
 ## Run the comparison
 
-Run this from the root of a Git checkout. The ZIP works for the offline exercise only. You need tar, Bash, Node.js with `--use-env-proxy` support and [proxymock](https://docs.speedscale.com/proxymock/getting-started/installation/). We tested with Node 24.19.0 and an initialized proxymock v2.5.1578 on macOS. The local certificate must exist at `~/.speedscale/certs/tls.crt`. Leave ports 8080 and 4140 free.
+Run this from the root of a [Git checkout](../../README.md). The script reads the current commit, so it cannot run from a ZIP. You need Git, tar, Bash, Node.js with `--use-env-proxy` support and [proxymock](https://docs.speedscale.com/proxymock/getting-started/installation/). Leave ports 8080 and 4140 free.
+
+We tested with Node.js 22.24.0 and proxymock v2.5.1695 on Linux arm64. The CLI created its local certificate on the first run. The comparison ran without an account, an API key or internet access.
 
 ```bash
 bash languages/node/check-order.sh
 ```
 
-If the CLI reports that it needs initialization, complete `proxymock init` on your machine before retrying. In an unattended session, stop and report the setup requirement. Keep credentials out of source files and prompts. The Git inspection above works without a configured CLI.
+If an older CLI asks you to initialize, check `proxymock version` and upgrade before retrying. Keep credentials out of source files and prompts. Unattended CI still requires an API key.
 
 The [script](check-order.sh) creates a temporary copy of the app and its workspace from the current Git commit. It ignores uncommitted changes. It fixes the dashboard query in the copy, checks both dashboard URLs and replays eight requests against localhost. proxymock serves the recorded dependency responses with passthrough disabled. Each run checks for seven dependency hits, two from the dashboard checks and five from replay. The script prints the temporary directory containing both verdicts. Remove that directory when you finish inspecting the results.
 

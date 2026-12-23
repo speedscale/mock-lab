@@ -2,13 +2,17 @@
 
 Validate a captured dependency response against its OpenAPI contract. This exercise contains five downstream RRPairs copied from the clean baseline. Two responses were deliberately modified: a category count is a string, and one Kubernetes project response omits the required maturity field.
 
-Prerequisites: an activated proxymock CLI. No application or downstream server needs to run. From this directory:
+You need only the proxymock CLI and the files in this repository. We tested these checks with proxymock v2.5.1695 on Linux without an account, API key or network connection. No server needs to run.
+
+If `proxymock --help` works, keep your installation. On a new machine with npm, run `npm install -g @speedscale/proxymock` or use the [installation guide](https://docs.speedscale.com/proxymock/getting-started/installation/). Downloading the CLI requires internet access.
+
+From the repository root, run `cd labs/contract-testing`. Run the two checks separately. The first one should fail.
 
 ```shell
 proxymock validate --spec ../../shared/openapi.yaml --in proxymock/recording/demo-api.trafficreplay.com
 ```
 
-Expect exit code 2, with three conformant pairs and two violating pairs. Compare with the clean baseline:
+Expect exit code 2. Three responses pass and two fail, even though all five returned HTTP 200. Compare with the clean baseline.
 
 ```shell
 proxymock validate --spec ../../shared/openapi.yaml --in ../../proxymock/recording/demo-api.trafficreplay.com

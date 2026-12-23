@@ -1,10 +1,19 @@
 # mock-lab
 
-Runnable apps and exercises for learning [proxymock](https://docs.speedscale.com/proxymock/). Fork this repository to change an app, record its traffic, and test your changes by replaying that traffic.
+Runnable apps and exercises for learning [proxymock](https://docs.speedscale.com/proxymock/). Try these three exercises locally without a fork, a Speedscale account or an API key.
 
 [Try the offline Node.js exercise](languages/node/order-check/README.md). The dashboard test passes while checkout returns the wrong order status. Catch the change with a recorded order, then fix it. You only need Node.js.
 
 [Replay all eight requests with proxymock](languages/node/order-regression.md) to see why HTTP 201 and 200 can still hide the same regression.
+
+[Check five saved responses against OpenAPI](labs/contract-testing/README.md). All five returned HTTP 200. Find the two that break the contract without starting a server.
+
+Clone the repository for all three exercises. The [ZIP](https://github.com/speedscale/mock-lab/archive/refs/heads/main.zip) also works for the Node.js exercise and the OpenAPI check. The replay script needs a Git checkout.
+
+```shell
+git clone https://github.com/speedscale/mock-lab.git
+cd mock-lab
+```
 
 ## Start with a small app
 
@@ -23,11 +32,10 @@ Pick a language. Each app runs on port 8080 and calls the same CNCF projects API
 | PHP | [languages/php](languages/php/README.md) |
 | Rust | [languages/rust](languages/rust/README.md) |
 
-Start with the [Node app](languages/node/README.md), which needs only Node and proxymock. Fork this repo on GitHub, clone your fork, and enter the app directory:
+Start with the [Node app](languages/node/README.md), which needs only Node and proxymock. From the repository root, enter the app directory.
 
 ```shell
-git clone https://github.com/<your-user>/mock-lab.git
-cd mock-lab/languages/node
+cd languages/node
 ```
 
 [Install proxymock](https://docs.speedscale.com/proxymock/getting-started/installation/) first. Local use needs no account. If proxymock asks you to run `proxymock init`, upgrade to the latest version. In CI, run `proxymock init --api-key <key>`. Follow the app README for runtime and proxy setup. Record a small session or use the committed recording, then ask the installed skills to create the tests. Start your editor or coding agent in the app directory; new recordings and results stay in that app's `proxymock/` workspace.

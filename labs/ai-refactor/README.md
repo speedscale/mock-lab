@@ -19,7 +19,7 @@ git clone https://github.com/speedscale/mock-lab.git
 cd mock-lab/labs/ai-refactor
 ```
 
-Activate proxymock with `proxymock init` and complete browser sign-in. The normal [free signup](https://app.speedscale.com/signup) is the same one used by the repository's quickstart; [free-use eligibility](https://speedscale.com/terms-service/) applies. Reuse an existing activated configuration if you have one.
+proxymock needs no account for this lab; [free-use eligibility](https://speedscale.com/terms-service/) applies. An existing proxymock configuration works too.
 
 Open this lab in your installed coding agent and complete its normal project setup. Select that client explicitly when connecting proxymock. For Codex, run:
 

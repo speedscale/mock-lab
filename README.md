@@ -26,13 +26,13 @@ git clone https://github.com/<your-user>/mock-lab.git
 cd mock-lab/languages/node
 ```
 
-[Install proxymock](https://docs.speedscale.com/proxymock/getting-started/installation/) and run `proxymock init` first; it signs you in through your browser. Use `proxymock init --api-key <key>` only in CI or other headless environments. Follow the app README for runtime and proxy setup. Record a small session or use the committed recording, then ask the installed skills to create the tests. Start your editor or coding agent in the app directory; new recordings and results stay in that app's `proxymock/` workspace.
+[Install proxymock](https://docs.speedscale.com/proxymock/getting-started/installation/) first. Local use needs no account. If proxymock asks you to run `proxymock init`, upgrade to the latest version. In CI, run `proxymock init --api-key <key>`. Follow the app README for runtime and proxy setup. Record a small session or use the committed recording, then ask the installed skills to create the tests. Start your editor or coding agent in the app directory; new recordings and results stay in that app's `proxymock/` workspace.
 
 ### GitHub Codespaces
 
 [![Open in GitHub Codespaces](.github/codespaces-badge.svg)](https://codespaces.new/speedscale/mock-lab)
 
-The runtimes and proxymock CLI are preinstalled. Activate proxymock with `proxymock init --api-key <key>` (free key at [app.speedscale.com/signup](https://app.speedscale.com/signup)), then enter `languages/node` or another language directory. To work in your own fork, create a Codespace from that fork.
+The runtimes and proxymock CLI are preinstalled. Enter `languages/node` or another language directory. To work in your own fork, create a Codespace from that fork.
 
 ## Work through the agent tutorial
 

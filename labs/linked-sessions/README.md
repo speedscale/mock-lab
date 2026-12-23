@@ -24,7 +24,7 @@ The traffic is synthetic. It was captured once against the stand-in payment and 
 
 ## Set up
 
-Install [Go 1.23 or newer](https://go.dev/doc/install) and [proxymock](https://docs.speedscale.com/proxymock/getting-started/installation/), then activate it with `proxymock init`. Clone mock-lab and enter this lab:
+Install [Go 1.23 or newer](https://go.dev/doc/install) and [proxymock](https://docs.speedscale.com/proxymock/getting-started/installation/). Local use needs no account. If proxymock asks you to run `proxymock init`, upgrade to the latest version. Clone mock-lab and enter this lab:
 
 ```bash
 git clone https://github.com/speedscale/mock-lab.git

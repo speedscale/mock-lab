@@ -37,7 +37,7 @@ A rule's scope is the same filter query as `--chaos` and the Filters dialog. The
 
 ## Before you start
 
-You need Node 22 or newer and make, plus [proxymock](https://docs.speedscale.com/proxymock/getting-started/quickstart/quickstart-cli/) v2.5.1598 or newer, initialized with `proxymock init --api-key <key>`. Step 5 adds minikube, a container runtime with about 6 GB free, kubectl and helm.
+You need Node 22 or newer and make, plus [proxymock](https://docs.speedscale.com/proxymock/getting-started/quickstart/quickstart-cli/) v2.5.1598 or newer. Local use needs no account. If proxymock asks you to run `proxymock init`, upgrade to the latest version. Step 5 adds a Speedscale API key, minikube, a container runtime with about 6 GB free, kubectl and helm.
 
 From the repository root:
 

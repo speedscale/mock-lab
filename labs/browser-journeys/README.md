@@ -26,7 +26,7 @@ For a live storefront and order service with three mocked server-side dependenci
 
 ## Before you start
 
-You need Node 22 or newer and make, plus [proxymock](https://docs.speedscale.com/proxymock/getting-started/quickstart/quickstart-cli/) v2.5.1274 or newer, initialized with `proxymock init --api-key <key>`. A free key is at [app.speedscale.com/signup](https://app.speedscale.com/signup). Steps 1 to 4 need nothing else.
+You need Node 22 or newer and make, plus [proxymock](https://docs.speedscale.com/proxymock/getting-started/quickstart/quickstart-cli/) v2.5.1274 or newer. Local use needs no account. If proxymock asks you to run `proxymock init`, upgrade to the latest version. Steps 1 to 4 need nothing else.
 
 Steps 5 and 6 add minikube, a container runtime with about 6 GB free, kubectl and helm.
 

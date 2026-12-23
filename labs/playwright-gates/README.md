@@ -33,7 +33,7 @@ The docs cover every flag and setting: [Browser Journeys](https://docs.speedscal
 
 ## Before you start
 
-You need Node 22 or newer and make. You also need [proxymock](https://docs.speedscale.com/proxymock/getting-started/quickstart/quickstart-cli/) newer than v2.5.1337, with local browser goal evaluation. On older builds the goals print `NOT EVALUATED`, and no performance budget can fail. Initialize it once with `proxymock init --api-key <key>`; a free key is at [app.speedscale.com/signup](https://app.speedscale.com/signup).
+You need Node 22 or newer and make. You also need [proxymock](https://docs.speedscale.com/proxymock/getting-started/quickstart/quickstart-cli/) newer than v2.5.1337, with local browser goal evaluation. On older builds the goals print `NOT EVALUATED`, and no performance budget can fail. Local use needs no account. If proxymock asks you to run `proxymock init`, upgrade to the latest version.
 
 To run the skill yourself, you need a coding agent with the Speedscale skills. `proxymock mcp install` adds them to Claude Code and the other supported agents.
 

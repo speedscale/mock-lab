@@ -22,11 +22,10 @@ OpenTelemetry Go 1.37.0, and `otelhttp` 0.62.0. The reference candidate pins
 `x/sync` 0.16.0. Grafana binds to `127.0.0.1:3001` because the Pyroscope
 reference lab uses port 3000.
 
-Install and initialize proxymock:
+Install proxymock:
 
 ```shell
 brew install speedscale/tap/proxymock
-proxymock init
 proxymock version
 ```
 

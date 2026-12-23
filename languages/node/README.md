@@ -8,6 +8,8 @@ built-in proxy support proxymock relies on; the devcontainer ships Node 24.
 
 Use the installed [agent skills](../../README.md#agent-skills) to create tests from this app's recording and schema. The dashboard is optional.
 
+[Catch an order regression even when HTTP 201 and 200 still match](order-regression.md). Inspect the two recorded responses on GitHub, then run the Node.js example to see proxymock flag the changed field and verify the fix.
+
 ## Run
 
 ```shell

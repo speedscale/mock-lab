@@ -2,7 +2,9 @@
 
 Runnable apps and exercises for learning [proxymock](https://docs.speedscale.com/proxymock/). Fork this repository to change an app, record its traffic, and test your changes by replaying that traffic.
 
-[Catch an order regression even when HTTP 201 and 200 still match](languages/node/order-regression.md). Inspect the two recorded responses on GitHub, then run the Node.js example to see proxymock flag the changed field and verify the fix.
+[Try the offline Node.js exercise](languages/node/order-check/README.md). The dashboard test passes while checkout returns the wrong order status. Catch the change with a recorded order, then fix it. You only need Node.js.
+
+[Replay all eight requests with proxymock](languages/node/order-regression.md) to see why HTTP 201 and 200 can still hide the same regression.
 
 ## Start with a small app
 

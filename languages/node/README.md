@@ -6,9 +6,11 @@ The Node.js version of the [mock-lab](../../README.md) proxymock demo. It serves
 Zero dependencies — built-in `http` + global `fetch`. Needs **Node 24+** (or 22.21+) for the
 built-in proxy support proxymock relies on; the devcontainer ships Node 24.
 
-Use the installed [agent skills](../../README.md#agent-skills) to create tests from this app's recording and schema. The dashboard is optional.
+[Try the offline Node.js exercise](order-check/README.md). The dashboard test passes while checkout returns the wrong order status. Catch the change with a recorded order, then fix it. You only need Node.js.
 
-[Catch an order regression even when HTTP 201 and 200 still match](order-regression.md). Inspect the two recorded responses on GitHub, then run the Node.js example to see proxymock flag the changed field and verify the fix.
+[Replay all eight requests with proxymock](order-regression.md) to see why HTTP 201 and 200 can still hide the same regression.
+
+Use the installed [agent skills](../../README.md#agent-skills) to create tests from this app's recording and schema. The dashboard is optional.
 
 ## Run
 

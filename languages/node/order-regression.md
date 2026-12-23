@@ -2,7 +2,7 @@
 
 A dashboard fix passes its tests. An order still returns HTTP 201 when you create it and 200 when you read it back. How do you check whether checkout changed?
 
-Start with the two recorded responses. Then run a local comparison that deliberately breaks the order handler and restores it. The demo uses the [Node app](index.js), the committed recording and the existing proxymock CLI.
+Start with the [offline exercise](order-check/README.md) if you have Node.js. It lets you catch the change and verify a fix before installing proxymock. The full replay below uses the [original Node app](index.js) and runs independently of the exercise.
 
 ## Inspect the order without installing anything
 

@@ -50,7 +50,11 @@ export default function ProductPage() {
             </p>
           )}
         </div>
-        <button className='primary' onClick={() => (addToCart({ productId: product.id, name: product.name }), setAdded(true))}>
+        <button
+          className='primary'
+          disabled={product.stock === 0}
+          onClick={() => (addToCart({ productId: product.id, name: product.name }), setAdded(true))}
+        >
           Add to cart
         </button>
         {added && (

@@ -60,20 +60,34 @@ function endOfDay() {
   return d.toISOString();
 }
 
+// Three or more of one item take 10% off that item. Amounts are added up in
+// cents, so a total is never a fraction of a cent out.
 async function quote(items, zip) {
   let subtotal = 0;
+  let discount = 0;
   const lines = [];
   for (const item of items ?? []) {
     const { status, body } = await upstream(catalogUrl, `/products/${encodeURIComponent(item.productId)}`);
     if (status !== 200) return { error: `unknown product ${item.productId}` };
     const qty = Math.max(1, Math.min(10, Number(item.qty) || 1));
     lines.push({ productId: body.id, name: body.name, price: body.price, qty });
-    subtotal += body.price * qty;
+    const line = Math.round(body.price * 100) * qty;
+    subtotal += line;
+    if (qty >= 3) discount += Math.round(line / 10);
   }
-  const shipping = subtotal >= 75 || lines.length === 0 ? 0 : 6;
-  const tax = Math.round(subtotal * 0.08 * 100) / 100;
-  const total = Math.round((subtotal + shipping + tax) * 100) / 100;
-  return { lines, subtotal, shipping, tax, total, zip: zip ?? '' };
+  const goods = subtotal - discount;
+  const shipping = goods >= 7500 || lines.length === 0 ? 0 : 600;
+  const tax = Math.round((goods * 8) / 100);
+  const dollars = (cents) => cents / 100;
+  return {
+    lines,
+    subtotal: dollars(subtotal),
+    discount: dollars(discount),
+    shipping: dollars(shipping),
+    tax: dollars(tax),
+    total: dollars(goods + shipping + tax),
+    zip: zip ?? '',
+  };
 }
 
 async function route(req, res, body) {

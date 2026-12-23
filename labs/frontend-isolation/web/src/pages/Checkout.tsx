@@ -1,7 +1,7 @@
 import { FormEvent, useEffect, useRef, useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 
-import { api, money, Order, Quote } from '../api';
+import { api, Order, Quote, quoteTotal } from '../api';
 import { bug } from '../config';
 import { useStore } from '../state';
 
@@ -76,7 +76,7 @@ export default function Checkout() {
         </label>
         {quote && (
           <p className='price' data-testid='order-total'>
-            Order total {money(quote.total)}
+            Order total {quoteTotal(quote)}
           </p>
         )}
         {error && (

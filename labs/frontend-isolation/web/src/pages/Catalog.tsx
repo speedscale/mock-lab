@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 
 import { api, Page, ProductSummary } from '../api';
 import { bug } from '../config';
+import { useStore } from '../state';
 import ProductCard from './ProductCard';
 
 export default function Catalog() {
@@ -14,6 +15,7 @@ export default function Catalog() {
   const [result, setResult] = useState<Page<ProductSummary>>();
   const [error, setError] = useState('');
   const [draft, setDraft] = useState(q);
+  const { addToCart } = useStore();
 
   useEffect(() => {
     api<{ id: string; name: string }[]>('/catalog/categories').then(setCategories, () => setCategories([]));
@@ -70,7 +72,15 @@ export default function Catalog() {
           </p>
           <div className='grid'>
             {result.items.map((p) => (
-              <ProductCard key={p.id} product={p} />
+              <div key={p.id}>
+                <ProductCard product={p} />
+                {/* missing-add-button: the mug loses its button, its neighbours keep theirs. */}
+                {!(bug('missing-add-button') && p.id === 'etcd-mug') && (
+                  <button className='secondary add' disabled={p.stock === 0} onClick={() => addToCart({ productId: p.id, name: p.name })}>
+                    Add {p.name} to cart
+                  </button>
+                )}
+              </div>
             ))}
           </div>
           {result.totalPages > 1 && (

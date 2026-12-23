@@ -70,6 +70,7 @@ func summary(p Product, full bool) map[string]any {
 		"image":    p.Image,
 		"rating":   p.Rating,
 		"featured": p.Featured,
+		"stock":    p.Stock,
 	}
 	if priceCents {
 		m["priceCents"] = int(p.Price*100 + 0.5)
@@ -78,7 +79,6 @@ func summary(p Product, full bool) map[string]any {
 	}
 	if full {
 		m["description"] = p.Description
-		m["stock"] = p.Stock
 		m["reviews"] = p.Reviews
 	}
 	return m

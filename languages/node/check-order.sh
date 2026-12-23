@@ -2,6 +2,10 @@
 set -euo pipefail
 
 cd "$(dirname "$0")"
+if ! command -v proxymock >/dev/null; then
+  echo "Install proxymock first: https://docs.speedscale.com/proxymock/getting-started/installation/" >&2
+  exit 1
+fi
 work=$(mktemp -d)
 echo "Demo files and results in $work"
 git archive HEAD index.js proxymock/recording proxymock/blueprints proxymock/testconfigs proxymock/applications | tar -xf - -C "$work"
@@ -19,10 +23,13 @@ for status in pending created; do
   trap 'kill "$pid" 2>/dev/null || true; wait "$pid" || true' EXIT
   for i in {1..60}; do
     [[ -f "$status/mock.log" ]] && grep -q 'node demo on :8080' "$status/mock.log" && break
-    kill -0 "$pid" || break
+    kill -0 "$pid" 2>/dev/null || break
     sleep 0.5
   done
   if ! grep -q 'node demo on :8080' "$status/mock.log"; then
+    if grep -qi 'proxymock not initialized' "$status/mock.log"; then
+      echo "This proxymock build requires initialization. Run proxymock init locally, then retry." >&2
+    fi
     echo "App did not start. Check $work/$status/mock.log" >&2
     exit 1
   fi

@@ -24,6 +24,8 @@ From the repository root, use Git, tar, Bash, Node 24 and [proxymock](https://do
 bash languages/node/check-order.sh
 ```
 
+If the CLI reports that it needs initialization, complete `proxymock init` on your machine before retrying. In an unattended session, stop and report the setup requirement. Keep credentials out of source files and prompts. The Git inspection above works without a configured CLI.
+
 The [script](check-order.sh) creates a temporary copy of the app and its workspace from the current Git commit. It ignores uncommitted changes. It fixes the dashboard query in the copy, checks both dashboard URLs and replays eight requests against localhost. proxymock serves the recorded dependency responses with passthrough disabled. Each run checks for seven dependency hits, two from the dashboard checks and five from replay. The script prints the temporary directory containing both verdicts. Remove that directory when you finish inspecting the results.
 
 | App behavior | Dashboard checks | Matching HTTP codes | Changed bodies | Replay exit |

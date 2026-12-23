@@ -2,6 +2,10 @@
 
 Runnable apps and exercises for learning [proxymock](https://docs.speedscale.com/proxymock/). Fork this repository to change an app, record its traffic, and test your changes by replaying that traffic.
 
+[Try the offline Node.js exercise](languages/node/order-check/README.md). The dashboard test passes while checkout returns the wrong order status. Catch the change with a recorded order, then fix it. You only need Node.js.
+
+[Replay all eight requests with proxymock](languages/node/order-regression.md) to see why HTTP 201 and 200 can still hide the same regression.
+
 ## Start with a small app
 
 Pick a language. Each app runs on port 8080 and calls the same CNCF projects API. Its README walks through running, recording, mocking, and replaying it. Each app includes a complete proxymock workspace for trying the recorded examples offline.

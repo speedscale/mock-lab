@@ -91,7 +91,10 @@ export async function expectAmount(s: Scenario, column: string, shown: Locator):
 export async function expectAvailable(s: Scenario, button: Locator, column = 'checkout'): Promise<boolean> {
   const want = s.has(column) ? s.get(column).toLowerCase() : 'enabled';
   if (want !== 'enabled' && want !== 'disabled') throw new Error(`${column} must be enabled or disabled, not ${want}`);
-  await check(column, want, async () => ((await button.isEnabled()) ? 'enabled' : 'disabled'), button);
+  // waits as a click would, so a renamed button fails as a lost element and
+  // not as a wrong value
+  const shown = () => button.waitFor({ timeout: 5000 });
+  await check(column, want, async () => ((await button.isEnabled()) ? 'enabled' : 'disabled'), shown);
   return want === 'enabled';
 }
 
@@ -115,14 +118,14 @@ export function cents(text: string): number {
 }
 
 async function expectMoney(name: string, shown: Locator, want: number): Promise<void> {
-  await check(name, dollars(want), async () => dollars(cents((await shown.innerText()).trim())), shown);
+  await check(name, dollars(want), async () => dollars(cents((await shown.innerText()).trim())), () => expect(shown).toBeVisible());
 }
 
 // check waits for the page to show want, and records what it showed.
-async function check(name: string, want: string, read: () => Promise<string>, on: Locator): Promise<void> {
+async function check(name: string, want: string, read: () => Promise<string>, visible: () => Promise<void>): Promise<void> {
   let actual = '';
   try {
-    await expect(on).toBeVisible();
+    await visible();
     await expect
       .poll(
         async () => {
@@ -151,7 +154,11 @@ const AMOUNT = /[1-9]\d{0,2}(?:[.,' \u00a0\u202f]\d{3})+(?:[.,]\d{1,2})?(?!\d)|\
 // money is the one amount in a text, without its currency and separators.
 function money(text: string): string {
   const found = text.match(AMOUNT) ?? [];
-  if (found.length !== 1) throw new Error(found.length ? `"${text}" has more than one number; check a smaller element` : `"${text}" has no amount`);
+  if (found.length !== 1) {
+    // on one line, since what an element holds may span several
+    const shown = text.replace(/\s+/g, ' ');
+    throw new Error(found.length ? `"${shown}" has more than one number; check a smaller element` : `"${shown}" has no amount`);
+  }
   const [, whole, decimals] = /^(.*?)(?:[.,](\d{1,2}))?$/.exec(found[0])!;
   const minus = /[-\u2212]\s*[^\w\s]?\s*\d/.test(text) ? '-' : '';
   return minus + whole.replace(/\D/g, '') + (decimals ? '.' + decimals : '');

@@ -61,7 +61,8 @@ export default function Checkout() {
     <>
       <h1>Checkout</h1>
       <form className='form panel' onSubmit={placeOrder}>
-        <h2>Shipping address</h2>
+        {/* mixed-language: one heading from the German translation. */}
+        <h2>{bug('mixed-language') ? 'Lieferadresse' : 'Shipping address'}</h2>
         {field('name', 'Full name', 'name')}
         {field('street', 'Street address', 'street-address')}
         {field('city', 'City', 'address-level2')}

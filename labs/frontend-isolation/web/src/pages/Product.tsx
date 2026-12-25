@@ -2,9 +2,16 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 
 import { api, money, Product } from '../api';
+import { bug } from '../config';
 import { useStore } from '../state';
 import { arrivesBy } from '../time';
 
+// wrong-review puts a hoodie's review on the mug, as a wrong product id would.
+const reviewText = (productId: string, text: string) =>
+  bug('wrong-review') && productId === 'etcd-mug' ? 'Fits true to size, and the sleeves are nice and long.' : text;
+
+// raw-template shows the placeholder where the number of items should be.
+const inStock = (stock: number) => `${bug('raw-template') ? '{{stock}}' : stock} in stock`;
 
 export default function ProductPage() {
   const { id = '' } = useParams();
@@ -38,7 +45,7 @@ export default function ProductPage() {
           {money(product.price)}
         </p>
         <p>{product.description}</p>
-        <p className='muted'>{product.stock > 0 ? `${product.stock} in stock` : 'Out of stock'}</p>
+        <p className='muted'>{product.stock > 0 ? inStock(product.stock) : 'Out of stock'}</p>
         <div className='panel'>
           <label>
             Ship to ZIP{' '}
@@ -65,7 +72,7 @@ export default function ProductPage() {
         <h2>Reviews</h2>
         {product.reviews.map((r, i) => (
           <div key={i} className='panel'>
-            <strong>{'★'.repeat(r.rating)}</strong> {r.text} <span className='muted'>– {r.author}</span>
+            <strong>{'★'.repeat(r.rating)}</strong> {reviewText(product.id, r.text)} <span className='muted'>– {r.author}</span>
           </div>
         ))}
       </div>

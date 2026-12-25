@@ -34,3 +34,4 @@ table { width: 100%; border-collapse: collapse; }
 td, th { text-align: left; padding: 8px 4px; border-bottom: 1px solid #e3e6ef; }
 .low-contrast { color: #d4d8e2; }
 .badge { vertical-align: middle; margin-left: 10px; }
+.covers-total { position: relative; margin-top: -19px; width: max-content; padding: 0 12px; background: #ffd84d; border-radius: 6px; font-size: 14px; line-height: 20px; }

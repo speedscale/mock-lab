@@ -12,6 +12,7 @@ The store is the companion app for the frontend testing video series. Each secti
 | Did a backend change break the frontend? | [5. Compare with the real APIs](#5-compare-with-the-real-apis) |
 | Is the page fast, stable and accessible? | [6. Performance and accessibility budgets](#6-performance-and-accessibility-budgets) |
 | Is the total right for every product, quantity and discount? | [8. Check prices for many products](#8-check-prices-for-many-products) |
+| Is anything on the page wrong that no test checks? | [9. Find mistakes no test checks](#9-find-mistakes-no-test-checks) |
 | Can I record in staging and replay in dev? | [7. Record in one cluster namespace, replay in another](#7-record-in-one-cluster-namespace-replay-in-another) |
 
 The docs cover every flag and setting: [Browser Journeys](https://docs.speedscale.com/guides/browser-journeys/).
@@ -121,6 +122,8 @@ The other regressions:
 | `a11y` | Low-contrast prices and a badge image without alt text | `recorded-perf`: critical accessibility violations |
 | `total-off-by-a-cent` | The page shows one cent less than the API's total | The journeys that check a total, and [section 8](#8-check-prices-for-many-products) |
 | `missing-add-button` | The etcd Consensus Mug loses its button in the shop list | [Section 8](#8-check-prices-for-many-products) |
+
+Six more change what a page says and fail no journey. They are in [section 9](#9-find-mistakes-no-test-checks).
 
 ## 4. Heal a journey
 
@@ -273,6 +276,59 @@ All five pass. Now try each way it can fail:
   ```
 
 To add a product for good, add its row to `cart-scenarios/cart.csv`, start the store with `make store`, and run `make record-cart`. The spec does not change.
+
+## 9. Find mistakes no test checks
+
+A journey checks what its author thought of. It does not notice a misspelled headline, or a hoodie's review on a mug. The page review looks at every page the journeys show and reports mistakes like these.
+
+This section needs a proxymock that has `--browser-review`. If `proxymock replay --help` does not list it, upgrade.
+
+Start the frontend with a mistake:
+
+```bash
+make bug BUGS=covered-total
+```
+
+In a second terminal:
+
+```bash
+make replay-review
+```
+
+All five journeys pass, because the total is still in the page for a test to read. The review reports that a label is drawn over it. This check and the ones for template text and broken images need no model. The output says the pages were not reviewed, since no model was named.
+
+The other mistakes need a model that reads images. Name one:
+
+```bash
+make replay-review REVIEW_MODEL=openai.gpt-5.6-luna
+```
+
+This asks Amazon Bedrock with your AWS credentials. For another provider, add its flags, for example `REVIEW_FLAGS="--browser-review-provider openai --browser-review-api-key-env OPENAI_API_KEY"`. The model gets each page's screenshot, its text and the API responses behind it.
+
+| `BUGS` | What changes | What the review reports | Needs a model |
+| --- | --- | --- | --- |
+| `covered-total` | A label covers the cart total | Layout, on the cart | No |
+| `raw-template` | A product page shows `{{stock}} in stock` | Template text, on the product pages | No |
+| `typo` | The home page says "shiped fast" | A typo, on the home page | Yes |
+| `wrong-review` | The mug has a review about its sleeves | Wrong content, on the mug's page | Yes |
+| `mixed-language` | One checkout heading is in German | Language, on the checkout | Yes |
+| `wrong-price` | The cart shows the $16.00 mug at $61.00 | An amount, on the cart | Yes |
+
+Then try these:
+
+- **The shop with no mistakes.** With `make frontend`, the review reports nothing.
+- **The same wrong price, from the API.** In the file under `proxymock/recorded/` whose request is `POST /cart/quote` for the mug, change `"price": 16` to `"price": 61` and use the normal frontend. The review reports the same amount and adds "the API returned it", so the page is not at fault. Undo it with `git checkout proxymock/recorded`.
+- **Nothing changed.** Run the same review twice. The second run asks the model nothing: the output says how many pages are unchanged.
+- **Fail the run.** Findings are warnings until you add `REVIEW_FLAGS="--browser-review-fail-on high"`. Then a new finding fails its journeys. One that an earlier run already reported does not, so delete `proxymock/results` first if you have just seen it as a warning.
+- **Accept a finding.** Each finding has an ID. To say that one is right as it is:
+
+  ```bash
+  proxymock journeys findings accept <id> --reason "Spelled this way on purpose"
+  ```
+
+  It no longer counts. A different mistake in the same place is a new finding. Accepted findings are in `proxymock/browser-accepted-findings.json`, which you would commit in your own project. Delete the file here when you are done.
+
+A model can miss a mistake or report one that is not there. Keep the review as a warning until you have seen what it reports on your own pages.
 
 ## Clean up
 

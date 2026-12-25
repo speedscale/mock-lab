@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 
 import { api, ProductSummary } from '../api';
+import { bug } from '../config';
 import { shuffled, timeLeft } from '../time';
 import ProductCard from './ProductCard';
 
@@ -29,7 +30,7 @@ export default function Home() {
   return (
     <>
       <section className='hero'>
-        <h1>Cloud native swag, shipped fast</h1>
+        <h1>Cloud native swag, {bug('typo') ? 'shiped' : 'shipped'} fast</h1>
         <p>Hoodies, mugs and stickers for the projects you run in production.</p>
         <Link to='/catalog' className='primary' style={{ background: '#fff', color: '#3346d3' }}>
           Shop all swag

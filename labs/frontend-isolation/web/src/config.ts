@@ -1,4 +1,18 @@
-export type Bug = 'rename-checkout' | 'search-param' | 'slow-render' | 'layout-shift' | 'a11y' | 'total-off-by-a-cent' | 'missing-add-button';
+export type Bug =
+  | 'rename-checkout'
+  | 'search-param'
+  | 'slow-render'
+  | 'layout-shift'
+  | 'a11y'
+  | 'total-off-by-a-cent'
+  | 'missing-add-button'
+  // The journeys pass with these: each is a mistake no assertion looks at.
+  | 'typo'
+  | 'wrong-review'
+  | 'mixed-language'
+  | 'covered-total'
+  | 'wrong-price'
+  | 'raw-template';
 
 declare global {
   interface Window {

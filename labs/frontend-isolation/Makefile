@@ -1,5 +1,5 @@
 .PHONY: install build store frontend test record perf-config replay replay-perf \
-	test-cart record-cart replay-cart \
+	test-cart record-cart replay-cart replay-review \
 	bug heal mock-real replay-real k8s-up browser-mocks staging-replay-local \
 	cluster-replay cluster-replay-gateway cluster-replay-cloud clean
 
@@ -8,8 +8,13 @@ RECORDING ?= proxymock/recorded
 FRONTEND ?= http://localhost:4173
 KUBE_CONTEXT ?= minikube
 # BUGS for `make bug`: rename-checkout, search-param, slow-render, layout-shift, a11y,
-# total-off-by-a-cent, missing-add-button
+# total-off-by-a-cent, missing-add-button, and the ones only a page review sees:
+# typo, wrong-review, mixed-language, covered-total, wrong-price, raw-template
 BUGS ?= search-param
+# The model `make replay-review` asks; it must read images. Leave it empty to run
+# only the plain checks. REVIEW_FLAGS takes more flags, such as another provider.
+REVIEW_MODEL ?=
+REVIEW_FLAGS ?=
 
 # Playwright, axe-core and Chromium for the journeys, and the frontend's packages.
 install:
@@ -63,6 +68,12 @@ record-cart:
 
 replay-cart:
 	$(PROXYMOCK) replay --in proxymock/cart --test-config cart-isolation
+
+# The isolation test, and a look for mistakes on every page the journeys show.
+replay-review:
+	$(PROXYMOCK) replay --in $(RECORDING) --test-config recorded-isolation --browser-review \
+		--browser-review-note "Product pictures are emoji" \
+		$(if $(REVIEW_MODEL),--browser-review-model $(REVIEW_MODEL)) $(REVIEW_FLAGS)
 
 # Proposes new locators for journeys that broke on a UI change. Add --write or --pr.
 heal:

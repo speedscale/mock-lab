@@ -1,4 +1,4 @@
-.PHONY: install site site-buggy api api-slow team-tests record mock mock-real \
+.PHONY: install site site-buggy api api-slow team-tests server-side-mocking record mock mock-real \
 	regression regression-writes perf record-api load verify-local clean
 
 PROXYMOCK ?= proxymock
@@ -34,6 +34,11 @@ api-slow:
 # The team's suite as it was before the skill ported it.
 team-tests:
 	npx playwright test -c tests --project chromium
+
+server-side-mocking:
+	@set -eu; tmp=$$(mktemp -d); trap 'rm -rf "$$tmp"' EXIT; \
+	"$(PROXYMOCK)" import har server-side-mocking/inventory.har --mocks-only --out "$$tmp/rr"; \
+	PROXYMOCK="$(PROXYMOCK)" STOCK_RECORDING="$$tmp/rr" npx playwright test -c server-side-mocking
 
 # Runs the journeys once through proxymock record's outbound proxy, headless.
 record:

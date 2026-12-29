@@ -9,6 +9,7 @@ The app is a small CNCF project explorer: an overview, a searchable project list
 
 | Question | Where the lab answers it |
 | --- | --- |
+| Why does `page.route()` miss a server-side fetch? | [Test the first render with a recorded API response](server-side-mocking/README.md) |
 | What stops a normal Playwright suite from running as a replay? | [Run the skill](#1-run-the-skill) |
 | Does the frontend still work, with no API running? | [Regression gate](#3-regression-gate) |
 | Every test passes. Is it still fast? | [Performance gate, Tier A](#4-performance-gate-tier-a-what-users-feel) |

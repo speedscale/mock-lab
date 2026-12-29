@@ -15,6 +15,12 @@ git clone https://github.com/speedscale/mock-lab.git
 cd mock-lab
 ```
 
+## Playwright API mocking
+
+[Run Playwright with the backend stopped](labs/playwright-gates/README.md#before-you-start). After setup, [use the saved recording](labs/playwright-gates/README.md#3-regression-gate) to catch a search request that sends `?query=` instead of `?q=`.
+
+[Try Playwright server-side mocking with Node.js](labs/playwright-gates/server-side-mocking/README.md). A browser test sees 99 units in stock while the server gets HTTP 503 from the same URL. See why `page.route()` misses a server-side fetch and use a recorded response to test the first render.
+
 ## Start with a small app
 
 Pick a language. Each app runs on port 8080 and calls the same CNCF projects API. Its README walks through running, recording, mocking, and replaying it. Each app includes a complete proxymock workspace for trying the recorded examples offline.

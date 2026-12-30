@@ -1,0 +1,20 @@
+{
+  "id": "action",
+  "name": "action",
+  "active": true,
+  "tokenizeConfig": {
+    "responder": [
+      {
+        "filters": {
+          "filters": [
+            { "include": true, "operator": "REGEX", "detectedLocation": "^/iam$" }
+          ]
+        },
+        "extractor": { "type": "http_req_header", "config": { "name": "x-acs-action" } },
+        "transforms": [
+          { "type": "store_sig", "config": { "key": "action" } }
+        ]
+      }
+    ]
+  }
+}

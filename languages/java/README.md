@@ -7,6 +7,8 @@ Single file, run directly with JDK 11+ source-file mode — no build tool.
 
 Use the installed [agent skills](../../README.md#agent-skills) to create tests from this app's recording and schema. The dashboard is optional.
 
+For an offline example, [test WireMock header matching in Java](wiremock-header-matching/README.md). The exercise uses a separate client and synthetic stubs. You can run it without starting this demo app.
+
 ## Run
 
 ```shell

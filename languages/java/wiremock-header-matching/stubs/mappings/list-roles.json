@@ -1,0 +1,8 @@
+{
+  "request": {
+    "method": "POST",
+    "url": "/iam",
+    "headers": { "x-acs-action": { "equalTo": "ListRoles" } }
+  },
+  "response": { "status": 200, "body": "roles" }
+}

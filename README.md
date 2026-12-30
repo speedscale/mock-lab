@@ -15,6 +15,10 @@ git clone https://github.com/speedscale/mock-lab.git
 cd mock-lab
 ```
 
+## WireMock header matching in Java
+
+[Import WireMock mappings into proxymock](languages/java/wiremock-header-matching/README.md) and test two operations that use the same URL. A Java client catches the wrong response even when both calls return HTTP 200.
+
 ## Playwright API mocking
 
 [Run Playwright with the backend stopped](labs/playwright-gates/README.md#before-you-start). After setup, [use the saved recording](labs/playwright-gates/README.md#3-regression-gate) to catch a search request that sends `?query=` instead of `?q=`.

@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-// Chaos rule "recs-hang": GET /recommendations takes 8 seconds longer than recorded.
+// Chaos rule "recs-hang": GET /recommendations stalls for 8 seconds, then the connection closes.
 test.use({ extraHTTPHeaders: { 'X-Chaos-Scenario': 'recs-hang' } });
 
 test('shopper still gets the items when recommendations hang', async ({ page }) => {

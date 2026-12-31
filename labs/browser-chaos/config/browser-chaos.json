@@ -247,7 +247,7 @@
       },
       {
         "id": "recs-hang",
-        "name": "GET /recommendations takes 8 seconds longer",
+        "name": "GET /recommendations stalls for 8 seconds, then the connection closes",
         "percent": 100,
         "scope": {
           "conditions": [
@@ -283,13 +283,12 @@
         },
         "effects": [
           {
-            "latency": {
-              "mode": "LATENCY_MODE_FIXED",
-              "fixedMs": 8000
+            "connection": {
+              "kind": "CONNECTION_KIND_STALL"
             }
           }
         ],
-        "maxLatencyMs": 10000
+        "maxLatencyMs": 8000
       }
     ]
   },
@@ -313,6 +312,19 @@
       "type": "TOO_LOW",
       "value": 100,
       "action": "ALERT"
+    }
+  ],
+  "assertionGroups": [
+    {
+      "configs": [
+        {
+          "type": "chaosFired",
+          "config": {
+            "required": "slow-items,items-flaky,items-down,bad-body,null-price,recs-hang",
+            "minFired": "1"
+          }
+        }
+      ]
     }
   ],
   "cluster": {
